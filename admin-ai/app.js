@@ -20,7 +20,7 @@
     const n = document.createElement(tag);
     if (props) Object.keys(props).forEach((k) => {
       if (k === 'text') n.textContent = props[k];
-      else if (k === 'style') Object.assign(n.style, props[k]);
+      else if (k === 'style') Object.keys(props[k]).forEach((s) => n.style.setProperty(s, props[k][s])); // --c などのCSS変数も設定できるように
       else n.setAttribute(k, props[k]);
     });
     (children || []).forEach((c) => c && n.append(c));
