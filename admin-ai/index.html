@@ -54,6 +54,10 @@
     <div id="alerts" class="stack"></div>
   </section>
 
+  <section id="view-design" class="view" hidden>
+    <div id="design"></div>
+  </section>
+
   <section id="view-settings" class="view" hidden>
     <h2>接続設定</h2>
     <p class="note">初回はClaudeから届いた設定リンクを開くだけで自動で入ります。</p>
@@ -72,6 +76,7 @@
   <button data-view="home" class="active"><span>🏠</span>ホーム</button>
   <button data-view="tools"><span>🧰</span>ツール</button>
   <button data-view="alerts"><span>⚠️</span>エラー<b id="alert-badge" hidden></b></button>
+  <button data-view="design"><span>📐</span>設計図</button>
   <button data-view="settings"><span>⚙️</span>設定</button>
 </nav>
 
@@ -86,6 +91,7 @@
   </form>
 </dialog>
 
+<script src="blueprints.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -221,7 +221,8 @@
 
   /* ---------- 画面切り替え ---------- */
   function show(view) {
-    ['home', 'tools', 'alerts', 'settings'].forEach((v) => { $('view-' + v).hidden = v !== view; });
+    ['home', 'tools', 'alerts', 'design', 'settings'].forEach((v) => { $('view-' + v).hidden = v !== view; });
+    if (view === 'design' && window.renderBlueprints) window.renderBlueprints();
     document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     if (view === 'settings') { $('api').value = load(KEY_API); $('token').value = load(KEY_TOKEN); }
     window.scrollTo(0, 0);
