@@ -89,3 +89,7 @@ dialog menu { display: flex; gap: 8px; padding: 0; margin: 16px 0 0; }
 dialog menu button { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 15px; }
 dialog menu .primary { border: 0; background: var(--accent); color: #fff; }
 .skeleton { height: 72px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); opacity: .6; }
+
+.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.apps a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border-radius: 14px; background: var(--panel); text-decoration: none; color: inherit; font-size: 11px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.apps span { font-size: 22px; }
