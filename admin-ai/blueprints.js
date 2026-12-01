@@ -305,8 +305,21 @@
     return loaded;
   }
   function chip(label, on, fn) { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.textContent = label; b.addEventListener('click', fn); return b; }
+  let mode = 'diagram';
   async function render() {
     const root = document.getElementById('design');
+    const seg = document.createElement('div'); seg.className = 'seg';
+    [['diagram', '設計図'], ['tools', '道具の役割'], ['steps', '次の手順']].forEach(([k, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+      b.addEventListener('click', () => { mode = k; render(); window.scrollTo(0, 0); }); seg.append(b);
+    });
+    if (mode !== 'diagram' && window.LEARN) {
+      const box = document.createElement('div'); box.className = 'learn';
+      box.innerHTML = mode === 'tools'
+        ? '<p class="note">今使っている道具を、役割ごとに並べています。タップで詳しく。</p>' + window.LEARN.toolsHtml()
+        : '<p class="note">新しい推し活（oshikatsu-next）を進める手順です。上から順に。</p>' + window.LEARN.stepsHtml();
+      root.replaceChildren(seg, box); window.LEARN.bindCopy(box); return;
+    }
     const p = D.find((x) => x.id === current);
     if (!kind || !p.diagrams.some((d) => d.kind === kind)) kind = p.diagrams[0].kind;
     const tabs = document.createElement('div'); tabs.className = 'chips';
@@ -317,7 +330,7 @@
     const box = document.createElement('div'); box.className = 'diagram'; box.textContent = '描画中…';
     const src = document.createElement('details'); src.innerHTML = '<summary>図の元（Mermaid）</summary>';
     const pre = document.createElement('pre'); pre.textContent = p.diagrams.find((d) => d.kind === kind).code; src.append(pre);
-    root.replaceChildren(tabs, kinds, note, box, src);
+    root.replaceChildren(seg, tabs, kinds, note, box, src);
     try {
       const m = await loadMermaid();
       const { svg } = await m.render('bp' + (++n), p.diagrams.find((d) => d.kind === kind).code);
