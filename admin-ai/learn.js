@@ -38,6 +38,51 @@
   /* ---------- 次の手順 ---------- */
   // phase 1：画面とデータベースをつなぐ（今ここ） / phase 2：本番に出す
   const STEPS = [
+    { phase: 0, title: '先に確認すること（会社のルール）', why: '会社のPCは、会社の決まりが優先。後から問題にならないように、始める前に確かめる。', tools: ['Docker', 'GitHub'],
+      body: [
+        ['text', '① ソフトを自分で入れてよいか（管理者権限があるか）。'],
+        ['text', '② 個人のGitHubアカウントを会社PCで使ってよいか。会社にGitHubのOrganizationがある場合は、どちらのアカウントで作業するか。'],
+        ['text', '③ Docker Desktop は、従業員250人以上または売上1000万ドル以上の会社では有料プランが必要。使えない場合は、手順5の「B：クラウド」で進められる。'],
+      ], check: '①〜③の答えが分かっている' },
+    { phase: 0, title: '道具を入れる', why: '自宅PCと同じ道具をそろえる。PowerShellで1行ずつ実行する。', tools: ['Git', 'Node.js', 'VS Code', 'GitHub CLI（gh）'],
+      body: [
+        ['text', '管理者権限がある場合（PowerShellを「管理者として実行」）：'],
+        ['code', 'winget install -e --id Git.Git --accept-package-agreements --accept-source-agreements\nwinget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements\nwinget install -e --id Microsoft.VisualStudioCode --accept-package-agreements --accept-source-agreements\nwinget install -e --id GitHub.cli --accept-package-agreements --accept-source-agreements'],
+        ['text', '管理者権限がない場合は、自分のユーザーだけに入れる。通らないものは情報システム部門に依頼する。'],
+        ['code', 'winget install -e --id Microsoft.VisualStudioCode --scope user\nwinget install -e --id Git.Git --scope user\nwinget install -e --id Schniz.fnm --scope user\nwinget install -e --id GitHub.cli --scope user'],
+        ['text', 'fnm は Node.js を権限なしで入れる道具。入れたら PowerShell を開き直して次を実行する。'],
+        ['code', 'fnm install --lts\nfnm default lts-latest\nSet-ExecutionPolicy -Scope CurrentUser RemoteSigned\nif (!(Test-Path $PROFILE)) { New-Item -ItemType File -Force $PROFILE | Out-Null }\nAdd-Content $PROFILE \'fnm env --use-on-cd | Out-String | Invoke-Expression\''],
+        ['text', 'Set-ExecutionPolicy で確認が出たら Y。会社の設定で拒否される場合は、情報システム部門に Node.js のインストールを依頼する。'],
+        ['text', 'PowerShell を開き直して確認し、pnpm も入れる。'],
+        ['code', 'git --version\nnode -v\ngh --version\nnpm install -g pnpm\npnpm -v'],
+      ], check: '5つともバージョンが表示される' },
+    { phase: 0, title: '初期設定とGitHubへのログイン', why: 'コミットに残る名前を設定し、このPCからGitHubを使えるようにする。', tools: ['Git', 'GitHub CLI（gh）'],
+      body: [
+        ['code', 'git config --global user.name "haya10"\ngit config --global user.email "GitHubに登録しているメールアドレス"\ngit config --global init.defaultBranch main\ngh auth login --hostname github.com --git-protocol https --web'],
+        ['text', 'ブラウザでは、oshikatsu-next を持っているアカウント（takaneko-analysis）でログインする。会社のアカウントにもログインしている場合は、次で切り替えられる。'],
+        ['code', 'gh auth status\ngh auth switch'],
+      ], check: 'gh auth status に takaneko-analysis が Active で表示される' },
+    { phase: 0, title: 'コードを持ってくる（クローン）', why: 'クローン＝GitHubにあるリポジトリを、履歴ごとPCにコピーすること。', tools: ['GitHub CLI（gh）', 'pnpm', 'VS Code'],
+      body: [
+        ['code', 'mkdir $HOME\\dev -Force\ncd $HOME\\dev\ngh repo clone takaneko-analysis/oshikatsu-next\ncd oshikatsu-next\npnpm install\ncode .'],
+        ['text', 'pnpm で supabase のエラーが出たら、pnpm approve-builds で supabase に印を付ける。'],
+      ], check: 'VS Code に oshikatsu-next が開き、supabase フォルダが見える' },
+    { phase: 0, title: 'データベースを用意する', why: 'Docker が使えるかどうかで2通り。どちらでも同じマイグレーションで同じ表ができる。', tools: ['Supabase', 'Docker', 'マイグレーション'],
+      body: [
+        ['text', 'A：Docker（または無料の Rancher Desktop）が使える場合。自宅と同じ。'],
+        ['code', 'pnpm supabase start\npnpm supabase db reset'],
+        ['text', 'B：使えない場合は、supabase.com に無料のプロジェクトを作り、そこに表を作る。プロジェクトIDは、ダッシュボードのURL（/project/○○○）の部分。'],
+        ['code', 'pnpm supabase login\npnpm supabase link --project-ref プロジェクトID\npnpm supabase db push --include-seed'],
+        ['text', 'B の場合、.env.local の URL と鍵は supabase.com の Project Settings → API Keys の値を使う。'],
+      ], check: 'Studio（AはPC、Bは supabase.com）の Table Editor に members などが並ぶ' },
+    { phase: 0, title: '2台で行き来するときの決まり', why: '自宅と会社で同じリポジトリを触るので、始める前に最新を取り、終わったら送る。忘れると変更がぶつかる。', tools: ['Git', 'GitHub'],
+      body: [
+        ['text', '始めるとき（GitHubの最新をPCへ＝プル）：'],
+        ['code', 'git pull'],
+        ['text', '終わるとき（PCの変更をGitHubへ＝プッシュ）：'],
+        ['code', 'git add .\ngit commit -m "今日やったこと"\ngit push'],
+        ['text', '.env.local は Git に入らないので、PCごとに作る。'],
+      ], check: 'もう1台で git pull すると、今日の変更が入ってくる' },
     { phase: 1, title: '毎回の始め方と終わり方', why: '開発するときは、毎回データベースと画面の2つを起動する。', tools: ['Docker', 'Supabase', 'Vite'],
       body: [
         ['text', '① Docker Desktop を起動して、左下が緑の「Engine running」になるのを待つ。'],
@@ -110,9 +155,10 @@
   }
   function stepsHtml() {
     let n = 0;
-    return [1, 2].map((ph) => `<h3 class="lh">${ph === 1 ? 'フェーズ1：画面とデータベースをつなぐ（今ここ）' : 'フェーズ2：本番に出す'}</h3>` + STEPS.filter((s) => s.phase === ph).map((s) => {
+    const H = { 0: '準備：別のPC（会社PCなど）で同じ環境を作る', 1: 'フェーズ1：画面とデータベースをつなぐ（今ここ）', 2: 'フェーズ2：本番に出す' };
+    return [1, 2, 0].map((ph) => `<h3 class="lh">${H[ph]}</h3>` + STEPS.filter((s) => s.phase === ph).map((s) => {
       n++;
-      return `<details class="step"${n === 1 ? ' open' : ''}><summary><i>${n}</i><b>${esc(s.title)}</b></summary><p class="why">${esc(s.why)}</p><p class="tl">${s.tools.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` +
+      return `<details class="step"${n === 1 ? ' open' : ''}${s.phase === 0 && STEPS.filter((x) => x.phase === 0)[0] === s ? ' id="second-pc"' : ''}><summary><i>${n}</i><b>${esc(s.title)}</b></summary><p class="why">${esc(s.why)}</p><p class="tl">${s.tools.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` +
         s.body.map(([k, v]) => k === 'code' ? `<div class="cb"><button type="button" class="cp">コピー</button><pre>${esc(v)}</pre></div>` : `<p>${esc(v)}</p>`).join('') +
         `<p class="ok">✅ 確認：${esc(s.check)}</p></details>`;
     }).join('')).join('');

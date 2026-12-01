@@ -1,5 +1,5 @@
 /* アプリ本体だけをキャッシュする（APIの応答＝個人データはキャッシュしない） */
-const CACHE = 'adminai-v6';
+const CACHE = 'adminai-v7';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'blueprints.js', 'learn.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
