@@ -74,7 +74,7 @@ dd { margin: 0; }
 .empty { text-align: center; color: var(--muted); padding: 24px 8px; font-size: 14px; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--panel); border-top: 1px solid var(--line);
 }
@@ -99,3 +99,23 @@ dialog menu .primary { border: 0; background: var(--accent); color: #fff; }
 #design pre { white-space: pre-wrap; font-size: 11px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; }
 #design details { margin-top: 10px; }
 #design .chips { margin-bottom: 8px; }
+
+.seg { display: flex; background: var(--line); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
+.seg button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; padding: 8px 4px; border-radius: 999px; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
+.learn .lh { font-size: 14px; color: var(--muted); margin: 20px 0 8px; }
+.learn details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; padding: 0 14px; }
+.learn summary { list-style: none; cursor: pointer; padding: 12px 0; display: flex; gap: 10px; align-items: baseline; }
+.learn summary::-webkit-details-marker { display: none; }
+.learn .tool summary { flex-direction: column; gap: 2px; }
+.learn .tool summary span { font-size: 13px; color: var(--muted); }
+.learn dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; margin: 0 0 12px; }
+.learn dt { color: var(--muted); } .learn dd { margin: 0; }
+.learn .step summary i { font-style: normal; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.learn .why { color: var(--muted); font-size: 14px; margin-top: 0; }
+.learn .tl span { display: inline-block; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin: 0 4px 4px 0; }
+.learn .cb { position: relative; margin: 8px 0; }
+.learn .cb pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 12px; overflow-x: auto; white-space: pre; margin: 0; }
+.learn .cp { position: absolute; top: 6px; right: 6px; font-size: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 8px; padding: 4px 10px; }
+.learn .ok { font-size: 13px; font-weight: 700; color: var(--ok); }
+.learn code { font-size: 12px; word-break: break-all; }
