@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>要件定義スーパーフォーマット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --paper:#F6F7F9; --sheet:#FFFFFF; --ink:#17212B; --ink2:#46515E; --mute:#8A94A0; --rule:#DDE2E8; --rule2:#C9D0D8;
+  --blue:#2350B8; --blue2:#1A3F96; --blue-soft:#EAF0FB; --blue-line:#B9C9EE;
+  --green:#1E7656; --green-soft:#E2F1EA;
+  --sticky:#FFE57A; --sticky2:#FFF3B8; --sticky-edge:#E2C442;
+  --red:#B42318; --red-soft:#FBEAE8; --amber:#9A6700; --amber-soft:#FFF4D6;
+  --r1:4px; --r2:8px; --r3:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--paper);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- app bar ---------- */
+.bar{position:sticky;top:0;z-index:30;background:var(--sheet);border-bottom:1px solid var(--rule);height:56px;display:flex;align-items:center;gap:14px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand svg{flex:none}
+.crumb{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink2);font-size:14px}
+.crumb a{color:var(--ink2);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.crumb a:hover{color:var(--blue)}
+.crumb .sep{color:var(--rule2)}
+.bar .sp{flex:1}
+.bar .btn{white-space:nowrap}
+.savest{font-size:12px;color:var(--mute);white-space:nowrap}
+.savest.err{color:var(--red)}
+
+/* ---------- common ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 120px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:var(--r1);padding:8px 16px;font-size:14px;font-weight:700;line-height:1.3}
+.btn:hover{background:var(--blue2)}
+.btn.line{background:var(--sheet);color:var(--blue)}
+.btn.line:hover{background:var(--blue-soft)}
+.btn.quiet{border-color:var(--rule2);background:var(--sheet);color:var(--ink2);font-weight:400}
+.btn.quiet:hover{border-color:var(--ink2)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.lg{padding:12px 22px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.x{border:none;background:none;color:var(--mute);font-size:18px;line-height:1;padding:4px 6px;border-radius:var(--r1)}
+.x:hover{color:var(--red);background:var(--red-soft)}
+input[type=text],input[type=url],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--rule2);border-radius:var(--r1);background:var(--sheet);padding:8px 10px;min-width:0}
+textarea{resize:vertical;min-height:70px;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+::placeholder{color:#A9B1BB}
+.f{display:block;margin-bottom:14px}
+.f>span{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.f>span small{font-weight:400;color:var(--mute);margin-left:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:20px;margin-bottom:16px}
+.panel>h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel>h3 .r{margin-left:auto}
+.muted{color:var(--mute);font-size:13px}
+.empty{border:1.5px dashed var(--rule2);border-radius:var(--r2);padding:22px;text-align:center;color:var(--mute);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--rule2);border-radius:var(--r1);overflow:hidden;background:var(--sheet)}
+.seg button{white-space:nowrap;border:none;background:none;padding:4px 10px;font-size:12px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--rule2)}
+.seg button.on{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule2);background:var(--sheet);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink2);line-height:1.4}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip .n{display:inline-block;min-width:16px;height:16px;border-radius:50%;background:#fff;color:var(--blue);font-size:11px;font-weight:700;text-align:center;line-height:16px;margin-right:5px}
+.tag{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;line-height:18px;font-weight:700}
+.tag.fact{background:var(--blue-soft);color:var(--blue)}
+.tag.guess{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.ng{background:var(--red-soft);color:var(--red)}
+.tag.gray{background:#EEF1F4;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;border-radius:var(--r1);padding:8px 16px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.ro .editable-only{display:none!important}
+.robanner{background:var(--amber-soft);color:var(--amber);font-size:13px;padding:8px 20px;text-align:center}
+
+/* ---------- 3x3 mark ---------- */
+.mark{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:2px;width:22px;height:22px}
+.mark i{display:block;border-radius:1px;background:var(--rule2)}
+.mark i.d{background:var(--green)}
+.mark i.c{background:var(--blue)}
+.mark.lg{width:30px;height:30px;gap:2.5px}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:28px 0 36px;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.hero h1{font-size:34px;line-height:1.35;margin:0 0 14px;letter-spacing:.01em}
+.hero p{color:var(--ink2);margin:0 0 22px;max-width:30em}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.heroboard{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;font-size:12px}
+.heroboard .rl{writing-mode:vertical-rl;text-orientation:upright;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;letter-spacing:.15em;font-size:11px;padding:0 2px}
+.heroboard .t{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r1);padding:10px 10px 12px;min-height:72px}
+.heroboard .t b{display:block;font-size:20px;color:var(--blue);line-height:1.1}
+.heroboard .t span{color:var(--ink2)}
+.plist h2{font-size:15px;margin:0 0 12px;color:var(--ink2)}
+.prow{display:flex;align-items:center;gap:16px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:14px 18px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.prow:hover{border-color:var(--blue-line)}
+.prow .nm{font-weight:700}
+.prow .meta{font-size:12px;color:var(--mute)}
+.prow .grow{flex:1;min-width:0}
+.prow .pct{font-size:13px;color:var(--ink2);white-space:nowrap}
+
+/* ---------- project board ---------- */
+.ph{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:26px;margin:0;line-height:1.3}
+.ph .grow{flex:1;min-width:240px}
+.ph .sub{color:var(--ink2);font-size:14px;margin-top:4px}
+.nextcta{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:var(--r2);padding:16px 20px;margin-bottom:22px}
+.nextcta .k{font-size:12px;color:#AEB8C4}
+.nextcta .q{font-size:17px;font-weight:700}
+.nextcta .grow{flex:1}
+.nextcta .btn{background:#fff;color:var(--ink);border-color:#fff}
+.board{display:grid;grid-template-columns:116px repeat(3,1fr);gap:8px}
+.board .rh{display:flex;flex-direction:column;justify-content:center;padding:0 6px}
+.board .rh b{font-size:15px}
+.board .rh span{font-size:12px;color:var(--mute)}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:14px 16px 14px;min-height:132px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.tile:hover{border-color:var(--blue)}
+.tile .no{font-size:28px;font-weight:700;line-height:1;color:var(--blue);letter-spacing:-.01em}
+.tile .nm{font-weight:700;margin:8px 0 2px;font-size:15px}
+.tile .q{font-size:13px;color:var(--ink2);line-height:1.5}
+.tile .st{margin-top:auto;padding-top:10px;font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.tile.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.done .no,.tile.done .q,.tile.done .st{color:#fff}
+.tile.done .q{opacity:.85}
+.tile.doing{border-color:var(--blue-line);box-shadow:inset 0 -3px 0 var(--blue)}
+.tile.opt .no::after{content:"任意";font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:8px;vertical-align:middle}
+.sidetiles{display:grid;grid-template-columns:116px 1fr 1fr;gap:8px;margin-top:8px}
+.sidetiles .tile{min-height:auto;flex-direction:row;align-items:center;gap:14px}
+.sidetiles .tile .no{font-size:15px}
+.sidetiles .tile .nm{margin:0}
+.sidetiles .tile .st{margin:0 0 0 auto;padding:0}
+.board .tile.prep{grid-column:2 / span 3;flex-direction:row;align-items:center;gap:14px;min-height:auto}
+.board .tile.prep .no{font-size:15px}
+.board .tile.prep .nm{margin:0}
+.board .tile.prep .st{margin:0 0 0 auto;padding:0}
+
+/* ---------- step page ---------- */
+.stepnav{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:13px;color:var(--ink2)}
+.stepnav .code{font-weight:700;color:var(--blue)}
+.stephead{display:flex;gap:20px;align-items:flex-start;margin-bottom:20px}
+.stephead .grow{flex:1;min-width:0}
+.stephead h1{font-size:28px;line-height:1.35;margin:0}
+.stephead .lead{color:var(--ink2);margin:6px 0 0;max-width:40em}
+.hintbtn{flex:none;border:1px solid var(--rule2);background:var(--sheet);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.hintbtn:hover,.hintbtn.on{border-color:var(--blue);color:var(--blue)}
+.hints{background:var(--blue-soft);border-radius:var(--r2);padding:14px 18px;margin:-6px 0 20px;font-size:14px}
+.hints ul{margin:0;padding-left:1.2em}
+.hints li+li{margin-top:4px}
+.hints .ex{margin-top:10px;padding-top:10px;border-top:1px solid var(--blue-line);color:var(--ink2);font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin-bottom:18px;overflow-x:auto}
+.tabs a{padding:8px 14px;font-size:14px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.tabs a .c{font-size:11px;color:var(--mute);margin-left:4px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--sheet);border-top:1px solid var(--rule);padding:10px 20px}
+.foot .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.foot .msg{flex:1;font-size:13px;color:var(--ink2);text-align:center}
+.foot .msg.ok{color:var(--green)}
+
+/* audience */
+.alist{display:flex;flex-direction:column;gap:8px}
+.arow{display:grid;grid-template-columns:44px 1.3fr 1fr 110px 130px 34px;gap:8px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:8px 10px}
+.aid{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.aid input{width:100%;background:none;border:none;color:#fff;text-align:center;padding:0;font-weight:700}
+.alabels{display:grid;grid-template-columns:44px 1.3fr 1fr 110px 130px 34px;gap:8px;padding:0 10px;font-size:12px;color:var(--mute)}
+.quick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.acard{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);margin-bottom:12px}
+.acard>header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.acard>header .nm{font-weight:700}
+.acard>div{padding:16px}
+.dev{display:flex;flex-wrap:wrap;gap:6px}
+.dev button{display:flex;align-items:center;gap:6px;border:1px solid var(--rule2);background:var(--sheet);border-radius:var(--r1);padding:4px 10px;font-size:12px;color:var(--ink2)}
+.dev button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.dev svg{width:14px;height:14px}
+
+/* scene builder */
+.builder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.builder .g b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.builder .chips{flex-direction:column;align-items:flex-start}
+.sentence{margin-top:14px;padding:12px 14px;border:1px dashed var(--blue-line);border-radius:var(--r2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sentence .s{flex:1;min-width:200px;font-weight:700}
+.srow{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;margin-bottom:8px}
+
+/* sticky notes */
+.addbq{display:flex;gap:8px;margin-bottom:16px}
+.addbq input{flex:1;font-size:16px;padding:10px 12px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.note{position:relative;background:var(--sticky);border-radius:2px;padding:10px 12px 8px;box-shadow:0 1px 0 var(--sticky-edge),0 6px 14px -10px rgba(60,45,0,.45);display:flex;flex-direction:column;gap:6px;min-height:120px}
+.note .id{font-size:11px;font-weight:700;color:#7A6A1F}
+.note textarea{background:transparent;border:none;padding:0;min-height:48px;resize:none;font-weight:700;font-size:15px;line-height:1.5;box-shadow:none!important}
+.note .ft{display:flex;gap:6px;align-items:center;margin-top:auto}
+.note select{background:rgba(255,255,255,.55);border:none;font-size:12px;padding:3px 4px}
+.note .seg{background:rgba(255,255,255,.55);border:none}
+.note .seg button+button{border-left:1px solid rgba(0,0,0,.08)}
+.note .x{position:absolute;right:2px;top:2px;color:#8F7E2C}
+.tmpl{display:flex;flex-direction:column;gap:6px}
+.tmpl button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--rule);background:var(--sheet);border-radius:var(--r1);padding:8px 12px}
+.tmpl button:hover{border-color:var(--blue)}
+.tmpl button b{color:var(--blue);white-space:nowrap}
+.tmpl button span{font-size:12px;color:var(--mute)}
+.tmpl button.used{opacity:.45}
+
+/* nine frame */
+.nineWrap{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:start}
+.nine{display:grid;grid-template-columns:78px repeat(3,1fr);grid-template-rows:auto repeat(3,minmax(110px,auto));gap:4px}
+.nine .h{font-size:12px;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;line-height:1.35}
+.nine .h.row{justify-content:flex-start}
+.nine .cell{position:relative;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r1);padding:22px 6px 6px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;cursor:default}
+.nine .cell .lab{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:var(--mute)}
+.nine.picking .cell{cursor:pointer}
+.nine.picking .cell:hover{border-color:var(--blue);background:var(--blue-soft)}
+.nine .cell.hl{border-color:var(--blue-line);background:#F5F8FE}
+.nine .cell.sel{border:2px solid var(--blue);background:var(--blue-soft)}
+.nine .cell.rec .lab::after{content:"おすすめ";margin-left:6px;color:var(--green)}
+.mini-note{background:var(--sticky);border:none;border-radius:2px;padding:3px 7px;font-size:12px;max-width:100%;text-align:left;line-height:1.35;box-shadow:0 1px 0 var(--sticky-edge)}
+.mini-note.discuss{background:#FFD0B8;box-shadow:0 1px 0 #E39A73}
+.mini-note.sel{outline:2px solid var(--blue);outline-offset:1px}
+.mini-note b{margin-right:4px}
+.tray{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:14px;position:sticky;top:76px}
+.tray h4{margin:0 0 4px;font-size:14px}
+.tray .list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:50vh;overflow:auto}
+.tray .mini-note{font-size:13px;padding:6px 9px}
+.selbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:13px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px}
+.rules div{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r1);padding:10px 12px}
+.rules b{display:block;margin-bottom:4px}
+.rules ul{margin:0;padding-left:1.1em;color:var(--ink2)}
+
+/* data */
+.dcard{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);margin-bottom:14px}
+.dcard>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.dcard>header input{font-weight:700;font-size:16px;border-color:transparent;padding:4px 6px}
+.dcard>header input:hover{border-color:var(--rule2)}
+.dcard>div{padding:16px}
+.preview{overflow:auto;border:1px solid var(--rule);border-radius:var(--r1);max-height:220px;margin-top:8px}
+.preview table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+.preview th,.preview td{padding:4px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.preview th{background:#F0F3F6;position:sticky;top:0}
+.colgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.colchip{display:inline-flex;align-items:center;border:1px solid var(--rule2);border-radius:var(--r1);overflow:hidden;font-size:13px;background:var(--sheet)}
+.colchip span{padding:3px 8px}
+.colchip button{border:none;border-left:1px solid var(--rule2);padding:3px 8px;font-size:11px;font-weight:700}
+.t-num{background:#E6EEFB;color:#1A3F96}.t-date{background:#E3F2EC;color:#1E7656}.t-str{background:#F1EEF8;color:#5B3E96}
+.keyline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rank3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rank3 .g>b{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:8px}
+.rank3 .g .chips{flex-direction:column;align-items:stretch}
+.rank3 .chip{text-align:left;border-radius:var(--r1)}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--ink2);padding:4px 0}
+
+/* flow */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 2px 14px}
+.flow .st{flex:none;width:150px;background:var(--sheet);border:1.5px solid var(--ink);border-radius:var(--r1);padding:8px;display:flex;flex-direction:column;gap:4px}
+.flow .st.state{border-style:dashed}
+.flow .st input,.flow .st select{font-size:12px;padding:4px 6px}
+.flow .st input.nm{font-weight:700;font-size:13px}
+.flow .ar{flex:none;width:26px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-weight:700}
+.flow .st .ops{display:flex;gap:2px;justify-content:space-between}
+.flow .st .ops button{border:none;background:none;color:var(--mute);font-size:12px;padding:0 4px}
+.flow .add{flex:none;width:110px;border:1.5px dashed var(--rule2);border-radius:var(--r1);background:none;color:var(--ink2);font-size:13px}
+.derived{display:flex;flex-direction:column;gap:6px}
+.derived .d{display:flex;align-items:center;gap:10px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r1);padding:6px 10px;font-size:14px}
+.derived .d .tx{flex:1}
+
+/* scenario */
+.sclist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sclist a{display:flex;align-items:center;gap:8px;border:1px solid var(--rule2);background:var(--sheet);border-radius:var(--r1);padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
+.sclist a.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.sclist .cellno{font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:3px;padding:0 5px}
+.bqline{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:start;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--sticky-edge);border-radius:var(--r1);padding:8px 10px;margin-bottom:8px}
+.bqline .no{font-weight:700;color:var(--blue);padding-top:8px}
+.bqline .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px}
+.bqline .ops{display:flex;flex-direction:column;gap:2px}
+.bqline .ops button{border:none;background:none;color:var(--mute);padding:2px 6px;font-size:13px}
+.bqline .ops button:hover{color:var(--ink)}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+.toggle input{margin:0}
+.pickrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+
+/* checklist */
+.cl{display:flex;flex-direction:column;gap:2px}
+.cl label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:var(--r1);cursor:pointer;font-size:14px}
+.cl label:hover{background:#F3F5F8}
+.cl input{margin-top:5px;flex:none;width:16px;height:16px;accent-color:var(--blue)}
+.meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--green)}
+
+/* rough */
+.wire{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;background:#EEF1F4;border-radius:var(--r2);padding:14px;margin-bottom:16px}
+.wire .ttl{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;font-weight:700;background:var(--sheet);border-radius:var(--r1);padding:8px 12px}
+.wire .ttl span{font-weight:400;color:var(--mute)}
+.wire .pn{background:var(--sheet);border-radius:var(--r1);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.wire .pn .q{font-size:13px;font-weight:700}
+.wire .pn .a{font-size:12px;color:var(--ink2)}
+.wire .pn svg{width:100%;height:80px}
+.wire .pn.future{opacity:.55;border:1px dashed var(--rule2)}
+.chartpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:10px}
+.chartpick button{border:1px solid var(--rule2);background:var(--sheet);border-radius:var(--r1);padding:6px 4px 4px;font-size:11px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:2px}
+.chartpick button svg{width:56px;height:30px}
+.chartpick button.on{border:2px solid var(--blue);color:var(--blue);padding:5px 3px 3px}
+.rbq{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:14px 16px;margin-bottom:12px}
+.rbq>header{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.rbq>header b{color:var(--blue)}
+.imgprev{max-width:280px;max-height:200px;border:1px solid var(--rule);border-radius:var(--r1);display:block;margin-top:6px}
+
+/* review */
+.rv{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);margin-bottom:12px}
+.rv>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.rv>header b{font-size:15px}
+.rv>div{padding:16px}
+.order{display:flex;gap:0;flex-wrap:wrap;margin-bottom:12px}
+.order span{font-size:12px;background:#EEF1F4;padding:4px 10px 4px 14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.order span:first-child{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);padding-left:10px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12px;color:var(--mute);font-weight:700;text-align:left;padding:6px;border-bottom:1px solid var(--rule)}
+table.t td{padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tw{overflow-x:auto}
+
+/* finish */
+.checks{display:flex;flex-direction:column;gap:8px}
+.checks .c{display:flex;gap:12px;align-items:flex-start;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:12px 16px}
+.checks .c .ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:var(--green)}
+.checks .c.ng .ic{background:var(--red)}
+.checks .c .why{font-size:13px;color:var(--red);margin-top:2px}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.outs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:16px}
+.outs button:hover{border-color:var(--blue)}
+.outs button b{font-size:15px}
+.outs button span{font-size:13px;color:var(--ink2)}
+.doc{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:36px 40px;font-size:14px}
+.doc h1{font-size:24px;margin:0 0 4px}
+.doc h2{font-size:17px;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.doc h3{font-size:15px;margin:18px 0 8px}
+.doc table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}
+.doc th,.doc td{border:1px solid var(--rule2);padding:5px 8px;vertical-align:top;text-align:left;white-space:pre-wrap}
+.doc th{background:#F0F3F6;white-space:nowrap}
+.doc img{max-width:100%;max-height:300px}
+.doc .meta{color:var(--ink2);font-size:13px}
+.doc .wire{break-inside:avoid}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(23,33,43,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--sheet);border-radius:var(--r3);padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px}
+
+/* ---------- shell / sidebar ---------- */
+.shell{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.sb{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;background:var(--sheet);border-right:1px solid var(--rule);padding:14px 10px 20px;display:flex;flex-direction:column}
+.sbp{padding:4px 8px 12px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.sbn{display:block;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;line-height:1.4;margin-bottom:6px}
+.sbs{display:flex;align-items:center;gap:8px;font-size:12px}
+.sbg{font-size:11px;font-weight:700;color:var(--mute);padding:12px 8px 4px;letter-spacing:.04em}
+.sbi{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:var(--r1);text-decoration:none;color:var(--ink);font-size:14px}
+.sbi:hover{background:#F1F4F8}
+.sbi.cur{background:var(--blue-soft)}
+.sbi .ic{flex:none;width:18px;height:18px;margin-top:2px;color:var(--rule2)}
+.sbi .ic svg{width:18px;height:18px;display:block}
+.sbi.clear .ic{color:var(--green)}.sbi.ready .ic{color:var(--blue)}.sbi.doing .ic{color:var(--blue-line)}.sbi.locked{color:var(--mute)}.sbi.locked .ic{color:#D3D9E0}
+.sbi.ov .ic{color:var(--ink2)}
+.sbi .tx{min-width:0;flex:1}
+.sbi .t1{display:flex;align-items:center;gap:6px;font-weight:700;line-height:1.4}
+.sbi .t1 .no{color:var(--blue);font-size:12px;min-width:22px}
+.sbi.locked .t1 .no{color:var(--mute)}
+.sbi .opt{font-size:10px;border:1px solid var(--rule2);color:var(--mute);border-radius:3px;padding:0 4px;font-weight:400}
+.sbi .by{font-size:10px;background:#EFEAFB;color:#5B3E96;border-radius:3px;padding:0 5px}
+.sbi .wn{font-size:11px;background:var(--amber-soft);color:var(--amber);border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center}
+.sbi .sm{display:flex;flex-direction:column;margin-top:2px;padding-left:28px}
+.sbi .sm span{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
+.sbf{margin-top:auto;padding:16px 8px 0}
+.sbf .btn{width:100%;justify-content:center}
+.content{min-width:0}
+.shell .foot{left:288px}
+.meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--green)}
+/* ---------- status ---------- */
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.pill.s0{background:#EEF1F4;color:var(--ink2)}.pill.s1{background:var(--blue-soft);color:var(--blue)}.pill.s2{background:var(--amber-soft);color:var(--amber)}.pill.s3{background:var(--green-soft);color:var(--green)}.pill.s4{background:var(--red-soft);color:var(--red)}
+.stchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 10px 1px 6px;background:#EEF1F4;color:var(--ink2)}
+.stchip svg{width:13px;height:13px}
+.stchip.clear{background:var(--green-soft);color:var(--green)}.stchip.ready{background:var(--blue-soft);color:var(--blue)}
+.lockbar,.clearnote{font-size:13px;border-radius:var(--r1);padding:8px 14px;margin:-6px 0 16px}
+.lockbar{background:#EEF1F4;color:var(--ink2)}.lockbar a{margin-left:8px}
+.clearnote{background:var(--green-soft);color:var(--green)}
+.btn.go{background:var(--green);border-color:var(--green)}.btn.go:hover{background:#17624A}
+.btn.ai{background:#4B3A8F;border-color:#4B3A8F;color:#fff}.btn.ai:hover{background:#3C2E75}
+.aiic{flex:none}
+.hacts{display:flex;gap:8px;flex:none}
+.hintbtn.aib{color:#4B3A8F;border-color:#CFC6EA}.hintbtn.aib:hover{border-color:#4B3A8F}
+/* ---------- list ---------- */
+.wrap.wide{max-width:1200px}
+.listhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.listhead h1{font-size:24px;margin:0;flex:1}
+.listhead .acts{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.stat{display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:8px 14px}
+.stat b{font-size:20px}
+.stat.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.filters{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.filters input{max-width:340px}
+table.plt{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden;font-size:14px}
+table.plt th{font-size:12px;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);background:#FAFBFC;white-space:nowrap}
+table.plt td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:middle}
+table.plt tbody tr{cursor:pointer}
+table.plt tbody tr:hover{background:#F6F8FB}
+table.plt .nm{font-weight:700}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+/* ---------- overview ---------- */
+.ovgrid{display:grid;grid-template-columns:1fr 280px;gap:12px;margin-bottom:22px}
+.ovgrid .nextcta{margin:0}
+.stbox{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.stbox .k{font-size:12px;color:var(--mute)}
+.stbox .row1{display:flex;align-items:center;gap:8px}
+.stbox select{padding:4px 6px;font-size:12px}
+.tile.clear{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.clear .no,.tile.clear .q,.tile.clear .st{color:#fff}.tile.clear .q{opacity:.85}
+.tile.ready{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--green)}
+.tile.doing{border-color:var(--blue-line);box-shadow:inset 0 -3px 0 var(--blue)}
+.tile.locked{background:#FAFBFC}.tile.locked .no{color:var(--rule2)}
+.aibox{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#F5F2FC;border:1px solid #DED6F3;border-radius:var(--r2);padding:18px 20px;margin:20px 0 16px}
+.aibox .grow{flex:1;min-width:260px}
+.aibox h3{margin:0 0 4px;font-size:16px;display:flex;gap:8px;align-items:center;color:#3C2E75}
+.aibox p{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.aibox .toggle{display:flex;margin-top:4px;font-size:13px}
+.aiacts{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.ailog{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ailog div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.approve{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:16px 20px;margin:16px 0}
+.approve .grow{flex:1;min-width:240px}
+.approve b{font-size:15px}
+/* ---------- login ---------- */
+.login{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}
+.login h1{font-size:26px;margin:0 0 12px}
+.login p{color:var(--ink2);line-height:1.8}
+.login .btn{margin-top:16px}
+/* ---------- modal / AI ---------- */
+.modal .box{display:flex;flex-direction:column;padding:0;max-height:88vh}
+.modal .box.wide{width:min(760px,100%)}
+.modal h3{margin:0;padding:18px 22px 10px;display:flex;align-items:center;gap:8px;font-size:17px}
+.modal .mb{padding:4px 22px 10px;overflow:auto;font-size:14px}
+.modal .mb ul{margin:4px 0 12px;padding-left:1.2em}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 16px;border-top:1px solid var(--rule)}
+.busy{display:flex;align-items:center;gap:12px;padding:18px 0;color:var(--ink2)}
+.spin{width:18px;height:18px;border:2.5px solid #DED6F3;border-top-color:#4B3A8F;border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.aimenu{display:flex;flex-direction:column;gap:8px}
+.aimenu button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;border:1px solid var(--rule);background:var(--sheet);border-radius:var(--r2);padding:12px 14px}
+.aimenu button:hover{border-color:#4B3A8F;background:#FAF8FE}
+.aimenu b{color:#3C2E75}
+.aimenu span{font-size:13px;color:var(--ink2)}
+.qbox{background:var(--amber-soft);border-radius:var(--r1);padding:10px 14px;margin:12px 0}
+.okline{background:var(--green-soft);color:var(--green);border-radius:var(--r1);padding:8px 12px;margin-top:10px;font-weight:700}
+.score{display:flex;align-items:baseline;gap:4px;margin-bottom:8px}.score b{font-size:30px;color:#3C2E75}.score span{color:var(--mute)}
+.autolog{display:flex;flex-direction:column;gap:6px}
+.autolog>div{border-left:3px solid var(--rule2);padding:4px 10px;font-size:14px}
+.autolog>div.ok{border-color:var(--green)}.autolog>div.stop{border-color:var(--amber);background:var(--amber-soft)}
+.qq{background:#F1F4F8;border-radius:var(--r1);padding:8px 12px;color:var(--ink2)}
+.ai-badge{font-size:10px;background:#EFEAFB;color:#5B3E96;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:middle}
+
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr}
+  .sb{position:static;height:auto;border-right:none;border-bottom:1px solid var(--rule);padding:10px}
+  .sb:not(.open) .sbi:not(.cur),.sb:not(.open) .sbg,.sb:not(.open) .sbf{display:none}
+  .sbi .sm{display:none}
+  .sbtoggle{display:block!important}
+  .shell .foot{left:0}
+  .ovgrid{grid-template-columns:1fr}
+  .listhead h1{font-size:20px}
+  table.plt th:nth-child(4),table.plt td:nth-child(4),table.plt th:nth-child(6),table.plt td:nth-child(6){display:none}
+  .hacts{flex-direction:row}
+  body{font-size:15px}
+  .bar{padding:0 12px;gap:10px}
+  .brand>span:last-child{display:none}
+  .nineWrap>aside{order:-1}
+  .crumb a{max-width:120px}
+  .wrap{padding:18px 12px 120px}
+  .hero{grid-template-columns:1fr;gap:24px;padding-top:8px}
+  .hero h1{font-size:26px}
+  .board{grid-template-columns:1fr}
+  .board .rh{flex-direction:row;gap:8px;align-items:baseline;padding:12px 2px 0}
+  .board .tile{min-height:auto}
+  .board .tile.prep{grid-column:auto}
+  .sidetiles{grid-template-columns:1fr}
+  .sidetiles .blank{display:none}
+  .stephead{flex-direction:column;gap:10px}
+  .stephead h1{font-size:23px}
+  .arow,.alabels{grid-template-columns:40px 1fr 1fr 34px}
+  .arow .c4,.arow .c5,.alabels .c4,.alabels .c5{display:none}
+  .builder{grid-template-columns:1fr}
+  .builder .chips{flex-direction:row}
+  .nineWrap{grid-template-columns:1fr}
+  .tray{position:static}
+  .nine{grid-template-columns:52px repeat(3,1fr)}
+  .nine .h{font-size:11px;padding:2px}
+  .rules,.rank3,.outs{grid-template-columns:1fr}
+  .wire{grid-template-columns:1fr}
+  .doc{padding:20px 16px}
+  .foot{padding:8px 12px}
+  .foot .msg{display:none}
+  .foot .in{justify-content:space-between}
+}
+@media print{
+  body{background:#fff}
+  .bar,.foot,.noprint,.toast,.robanner{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .doc{border:none;padding:0}
+  .doc h2{break-after:avoid}
+  .doc table{break-inside:auto}
+  .doc tr{break-inside:avoid}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="jsonIn" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* =================================================================
+   マスタ
+   ================================================================= */
+const DEVICES=[['pc','PC'],['mobile','スマホ'],['tablet','タブレット'],['display','共有ディスプレイ'],['email','メール'],['chat','チャット']];
+const LEVELS=[['3','経営層'],['2','管理職層'],['1','一般層（担当者）']];
+const WHO_N={'1':'一般層','2':'管理職層','3':'経営層'};
+const WHY_N={A:'アドホック分析',B:'定常レポート（目標あり）',C:'定常レポート（目標なし）'};
+const WHY_S={A:'アドホック',B:'定常・目標あり',C:'定常・目標なし'};
+const ROLE_EX={
+  '3':{duty:'1. 中期経営計画の策定と遂行\n2. 四半期単位の進捗管理',act:'特別施策の発動、予算の策定・承認'},
+  '2':{duty:'1. 自部門の目標進捗管理\n2. 自部門のヒト・モノ・カネの管理',act:'人員配置の調整、主要案件への介入、業務ポリシーの変更'},
+  '1':{duty:'1. 個別業務の遂行',act:'個別案件・個別伝票の対応、異常時の上司への共有'}
+};
+const PROGRESS4=[['目標に届きそうか?','進み具合を見る'],['どこが遅れている?','場所を絞る'],['なぜ遅れている?','原因を探る'],['手は打てている?','次の行動を決める']];
+const SC_WHEN=['会議で','決まったタイミングで','自分の席で','社内を歩いているときに','同僚と話すときに','通勤中に'];
+const SC_WHAT=['アラートメールを','操作できるダッシュボードを','スクリーンショットを'];
+const SC_HOW=['PCで','スマホで','タブレットで','共有ディスプレイで'];
+const UPDATE=['時次','日次','週次','月次','四半期','年次','不定期','不明'];
+const CHARTS=[['kpi','数値'],['bar','棒'],['line','線'],['table','表'],['heat','ヒートマップ'],['face','信号機'],['gauge','ゲージ'],['donut','円'],['funnel','ファネル'],['scatter','散布図']];
+const REFINE=[
+  ['k1','工夫','期間・閾値・分類で、問う対象を絞った'],
+  ['k2','工夫','答えを段階的に組み立てた（30店のうち黄4・赤2、など）'],
+  ['k3','工夫','「量（件数）」と「質（率）」のどちらで問うか決めた'],
+  ['k4','工夫','業務の流れ（フローチャート）の分岐から考えた'],
+  ['k5','工夫','データの制約をいったん外し、将来像からも考えた'],
+  ['c6','確認','問いと答えを繰り返し、答えの粒度がちょうど良い'],
+  ['c7','確認','答えが打ち手（または先行指標）につながる']
+];
+const ROUGH3=[['r1','BQの答えになっている'],['r2','見る人にわかりやすい（シンプルな組み合わせ）'],['r3','短い時間で伝わる']];
+const DESIGN=[
+  ['色','良い・悪いの色を決め、全体で統一した'],['色','実績と予測など、時間の違いを濃淡で分けた'],['色','同じ分類には同じ色を使った'],
+  ['フィルタ','期間・範囲のフィルタが適切'],['フィルタ','目標と実績の条件が揃っている'],['フィルタ','要素が多すぎるときは上位N件などに絞った'],
+  ['プロパティ','軸のゼロ起点の要否を決めた'],['プロパティ','軸・時系列の粒度がアクションの単位に合っている'],['プロパティ','数値・％・単位の表記を統一した'],
+  ['プロパティ','スクロールが多すぎない'],['プロパティ','文字サイズ・説明テキストが十分']
+];
+const REVIEWS=[
+  ['scenario','シナリオレビュー','任意','シナリオ構想','前提知識のあるメンバー',['良い点を見つける','実現性を確かめる','質問を考える']],
+  ['design','設計レビュー','必須','ラフスケッチ','見る人（できれば開発者も）',['位置づけを伝える','BQ自体を推敲','BQに答えているか']],
+  ['impl','実装レビュー','必須','完成したダッシュボード','開発者',['BQ','チャート・レイアウト','フィルタ','色・プロパティ']]
+];
+const POLICY=[['A','今のダッシュボードに追加'],['B','別のダッシュボードを作る'],['C','対応しない'],['D','その他']];
+
+/* =================================================================
+   ステップ定義
+   ================================================================= */
+const STEPS=[
+ {k:'start',no:'0',row:null,nm:'はじめに',q:'何のために作る？',
+  lead:'依頼の背景と目的を書き留めます。ここがぶれると、あとの全部がぶれます。',
+  hint:['依頼者の言葉をそのまま残しておくと、あとで「誰が・なぜ」を詰めるときに役立ちます','今のレポートの状況とデータの出どころも、最初に聞いておきます'],
+  ok:p=>!!(p.bg.topic&&p.bg.purpose),stat:p=>p.bg.topic?'記入あり':''},
+ {k:'1-1',no:'1-1',row:0,nm:'オーディエンス',q:'誰が見る？',
+  lead:'BQ（ビジネス上の問い）を問う人を、周りの関係者も含めて洗い出します。',
+  hint:['2人以上あげます。上司・部下など周辺の人も入れます','「経営層」のようにまとめず、実在の1人を書くと認識が揃います','人数や名前がわからなければ「?」で構いません','同じ役職でも業務が違えば分けます（B-1、B-2）'],
+  ex:'A｜エリア統括｜高橋さん｜5人　B｜店舗マネージャー｜?｜約30人',
+  ok:p=>p.audiences.length>=2&&p.audiences.every(a=>a.name&&a.sample),stat:p=>p.audiences.length?p.audiences.length+'人':''},
+ {k:'1-2',no:'1-2',row:0,nm:'職責と打ち手',q:'何に責任を持ち、何ができる？',
+  lead:'その人の責任（職責）と、とれる行動（打ち手）を整理します。',
+  hint:['職位ごとによくある例を挿入できます。そこから書き換えると早いです','聞いたことは「事実」、推測は「憶測」にします','担当が決まっていない領域には、改善の余地が残っていることが多い'],
+  ok:p=>p.audiences.length>0&&p.audiences.every(a=>a.duties&&a.actions),stat:p=>{const n=p.audiences.filter(a=>a.duties&&a.actions).length;return p.audiences.length?`${n}/${p.audiences.length}人`:''}},
+ {k:'1-3',no:'1-3',row:0,nm:'シーンとBQ',q:'いつ、何を問う？',tabs:[['scene','シーン'],['bq','BQを出す'],['nine','9マス表に並べる']],
+  lead:'問う場面（シーン）と問い（BQ）を出して、9マス表に並べます。',
+  hint:['BQはまず量を出します。並べ替えはあとで','「目標に届きそうか」のような基本の問いは、当たり前すぎて誰も口にしないので自分で足します','9マス表に置くと、一度きりの分析と定期レポートを分けて考えられます'],
+  ok:p=>p.bqs.filter(b=>b.text).length>=3&&p.bqs.filter(b=>b.text).every(b=>cellOf(b)||b.discuss),stat:p=>{const n=p.bqs.filter(b=>b.text).length;return n?`BQ ${n}件・配置 ${p.bqs.filter(b=>b.text&&cellOf(b)).length}件`:''}},
+ {k:'2-1',no:'2-1',row:1,nm:'粒度・属性',q:'どんなデータがある？',
+  lead:'使えるデータを並べ、1行が何を表すか（粒度）と、列の種類を確かめます。',
+  hint:['Excelから列名＋5行ほどを貼り付けると、列の種類を自動で判定します','ID・コード・伝票番号は「数値」ではなく「文字列」','明細や履歴があると粒度が変わるので注意','月が横に並ぶ表は、縦持ちにできないか考えます'],
+  ok:p=>p.datasets.length>0&&p.datasets.every(d=>d.name&&d.key),stat:p=>p.datasets.length?p.datasets.length+'件':''},
+ {k:'2-2',no:'2-2',row:1,nm:'項目評価',q:'どの項目が大事？',
+  lead:'数値・日付・文字列ごとに、大事な順に選びます。聞きたいことも書き出します。',
+  hint:['数値：内訳・差額やマスタの固定値は優先度が下がる','日付：人が入力した日付は、システムが自動でつける日付より優先','文字列：種別・状態、責任やアクションの単位になる項目が優先','時間を決めて取り組みます。際限がありません'],
+  ok:p=>p.datasets.length>0&&p.datasets.every(d=>rankCount(d)>0),stat:p=>{const n=p.datasets.filter(d=>rankCount(d)>0).length;return p.datasets.length?`${n}/${p.datasets.length}件`:''}},
+ {k:'2-3',no:'2-3',row:1,nm:'関係性整理',q:'数字はどうつながっている？',opt:true,
+  lead:'業務の工程を並べて業務フロー図を描くと、流量・離脱・滞留のBQが見えてきます。',
+  hint:['工程は5〜8個くらいに絞ります','行為と状態が混ざる場合は、システムの項目に合わせます','業務運用系やパイプライン系で特に効きます。それ以外は飛ばしても大丈夫'],
+  ok:p=>!p.flow.use||p.flow.steps.filter(s=>s.name).length>=3,stat:p=>p.flow.use?p.flow.steps.length+'工程':'任意'},
+ {k:'3-1',no:'3-1',row:2,nm:'シナリオ構想',q:'どのダッシュボードを誰に？',tabs:[['scn','シナリオ'],['refine','BQを磨き込む']],
+  lead:'9マス表の1マスを1つのダッシュボードとして、見る人・場面・問い・打ち手をつなげます。',
+  hint:['初回は「管理職層×定常・目標あり（B-2）」のような型のある領域がおすすめ','データがないBQは外すか「将来構想」にします','BQは2〜3回書き直すのが普通です。日をまたいで見直すと効きます'],
+  ok:p=>p.scenarios.length>0&&p.scenarios.every(s=>s.topic&&s.bqs.length&&s.actions),stat:p=>p.scenarios.length?p.scenarios.length+'本':''},
+ {k:'3-2',no:'3-2',row:2,nm:'ラフスケッチ',q:'どう見せる？',
+  lead:'BQごとにチャートを選ぶと、画面のラフが自動でできあがります。',
+  hint:['かっこいいチャートより、BQに答えることを優先','線・棒・表・信号機・ゲージの組み合わせで十分伝わります','手描きのラフを写真で添付しても構いません'],
+  ok:p=>p.scenarios.length>0&&p.scenarios.every(s=>s.bqs.length&&s.bqs.every(b=>b.chart)),stat:p=>{const a=p.scenarios.flatMap(s=>s.bqs);return a.length?`${a.filter(b=>b.chart).length}/${a.length} BQ`:''}},
+ {k:'3-3',no:'3-3',row:2,nm:'推敲',q:'みんなで磨く',tabs:[['review','レビュー'],['hypo','仮説シート']],
+  lead:'シナリオ・設計・実装の3回のレビューで、手戻りを小さくします。',
+  hint:['紙の上で納得できない設計は、作ってからも納得されません','設計レビューの最初に「位置づけ」と「今後の展開」を伝えます','出来の大半は、作る前の設計で決まります'],
+  ok:p=>!!p.reviews.design.done,stat:p=>{const n=['scenario','design','impl'].filter(k=>p.reviews[k].done).length;return n?n+'/3回':''}},
+ {k:'finish',no:'✓',row:null,nm:'仕上げ',q:'抜けはない？',
+  lead:'提出前のチェックを自動で行い、設計シートと要件定義書を出力します。',
+  hint:['共有・添削には設計シート（Excel）が基本です','要件定義書は印刷画面から PDF に保存できます'],
+  ok:p=>selfChecks(p).every(c=>c.ok),stat:p=>{const c=selfChecks(p);return `${c.filter(x=>x.ok).length}/${c.length}`}},
+ {k:'ops',no:'+',row:null,nm:'リリース後',q:'変更依頼にどう応える？',opt:true,
+  lead:'変更依頼は、誰が欲しいのか・価値があるのかを確かめてから振り分けます。',
+  hint:['詳しい利用者の声は参考にしつつ、優先するのは想定した見る人です','アラートは多すぎると読まれなくなるので、回数を絞ります','運用から生まれた要件を、次の設計に回します'],
+  ok:p=>p.changes.length>0,stat:p=>p.changes.length?p.changes.length+'件':'任意'}
+];
+const SK=Object.fromEntries(STEPS.map(s=>[s.k,s]));
+
+/* =================================================================
+   保存先（ブラウザ／Google Apps Script）
+   ================================================================= */
+const IS_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+const gas=(fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+const FB_CONFIG={"apiKey": "AIzaSyAFPTrHAltPMHaRWY3kebHadmWSmy3orwc", "authDomain": "req-superformat.firebaseapp.com", "projectId": "req-superformat", "storageBucket": "req-superformat.firebasestorage.app", "messagingSenderId": "993931987523", "appId": "1:993931987523:web:fc1067bc080f955769a2f6"};
+const FB_SDK='13.2.0';
+const IS_FB=!IS_GAS&&!!FB_CONFIG;
+const IS_MULTI=IS_GAS||IS_FB;
+const SHARE_L=IS_GAS?'社内公開':'共有';
+let FB=null;
+async function fbInit(){
+  const base='https:\/\/www.gstatic.com/firebasejs/'+FB_SDK+'/';
+  const [am,au,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
+  const app=am.initializeApp(FB_CONFIG);
+  const auth=au.getAuth(app);
+  FB={app,auth,au,fs,db:fs.getFirestore(app),user:null,ai:{}};
+  FB.user=await new Promise(r=>{const off=au.onAuthStateChanged(auth,u=>{off();r(u)})});
+}
+async function fbLogin(){const p=new FB.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await FB.au.signInWithPopup(FB.auth,p);location.reload()}
+async function fbLogout(){await FB.au.signOut(FB.auth);location.hash='#/';location.reload()}
+function renderLogin(msg){
+  document.getElementById('app').innerHTML=`<div class="bar"><a class="brand" href="#/">${markSvg(['done','','','','done','','','','done'],-1)}<span>要件定義スーパーフォーマット</span></a></div>
+  <div class="login"><h1>要件定義スーパーフォーマット</h1><p>誰が見るのか、何を問うのか、どのデータで答えるのか。BIダッシュボードの要件定義を、9つのステップで進めます。</p>
+  <button class="btn" data-act="fb-login">Googleでログイン</button>${msg?`<p class="muted">${esc(msg)}</p>`:''}</div>`;
+}
+const FB_CH=300000;
+const FBStore={
+  me:async()=>FB.user?FB.user.email:'',
+  async list(){
+    const {collection,query,where,getDocs}=FB.fs;const c=collection(FB.db,'projects');const uid=FB.user.uid;
+    const [a,b]=await Promise.all([getDocs(query(c,where('uid','==',uid))),getDocs(query(c,where('shared','==',true))).catch(()=>({docs:[]}))]);
+    const m=new Map();
+    [...a.docs,...b.docs].forEach(d=>{const x=d.data();m.set(d.id,{id:d.id,name:x.name,topic:x.topic||'',updated:x.updated,progress:x.progress,owner:x.owner,shared:!!x.shared,mine:x.uid===uid,grid:x.grid||[],status:x.status,stepLabel:x.stepLabel||'',ai:x.ai||''})});
+    return [...m.values()].sort((p,q)=>(q.updated||0)-(p.updated||0));
+  },
+  async get(id){
+    const {doc,getDoc,collection,getDocs}=FB.fs;
+    const s=await getDoc(doc(FB.db,'projects',id));if(!s.exists())throw new Error('not found');const x=s.data();
+    if(x.parts){const ps=await getDocs(collection(FB.db,'projects',id,'parts'));const arr=[];ps.forEach(d=>{arr[+d.id]=d.data().t});return JSON.parse(arr.slice(0,x.parts).join(''))}
+    return JSON.parse(x.data);
+  },
+  async save(p){
+    const {doc,setDoc}=FB.fs;
+    if(!p.owner)p.owner=FB.user.email;
+    const m=meta(p);const json=JSON.stringify(p);
+    const head={uid:FB.user.uid,owner:p.owner,name:m.name,topic:m.topic,updated:m.updated,progress:m.progress,shared:m.shared,grid:m.grid,status:m.status,stepLabel:m.stepLabel,ai:m.ai,data:'',parts:0};
+    if(json.length<=FB_CH){head.data=json;await setDoc(doc(FB.db,'projects',p.id),head)}
+    else{const n=Math.ceil(json.length/FB_CH);head.parts=n;await setDoc(doc(FB.db,'projects',p.id),head);
+      for(let i=0;i<n;i++)await setDoc(doc(FB.db,'projects',p.id,'parts',String(i)),{t:json.slice(i*FB_CH,(i+1)*FB_CH)})}
+    return p.updated;
+  },
+  async remove(id){
+    const {doc,deleteDoc,collection,getDocs}=FB.fs;
+    const ps=await getDocs(collection(FB.db,'projects',id,'parts')).catch(()=>null);
+    if(ps)for(const d of ps.docs)await deleteDoc(d.ref);
+    await deleteDoc(doc(FB.db,'projects',id));
+  }
+};
+async function fbLoadAi(){try{const s=await FB.fs.getDoc(FB.fs.doc(FB.db,'users',FB.user.uid));FB.ai=s.exists()?s.data():{}}catch(e){FB.ai={}}}
+async function fbSaveAi(key,model){const v={aiModel:model};if(key)v.aiKey=key;await FB.fs.setDoc(FB.fs.doc(FB.db,'users',FB.user.uid),v,{merge:true});Object.assign(FB.ai,v)}
+const LS='req-superformat:v1';
+const Store=IS_GAS?{
+  me:()=>gas('apiMe'),
+  list:()=>gas('apiList'),
+  get:id=>gas('apiGet',id).then(s=>JSON.parse(s)),
+  save:p=>gas('apiSave',JSON.stringify(Object.assign({},p,{_meta:meta(p)}))),
+  remove:id=>gas('apiDelete',id)
+}:IS_FB?FBStore:{
+  _all(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}},
+  _put(o){localStorage.setItem(LS,JSON.stringify(o))},
+  me:async()=>'',
+  async list(){const o=this._all();return Object.values(o).map(meta)},
+  async get(id){const o=this._all();if(!o[id])throw new Error('not found');return o[id]},
+  async save(p){const o=this._all();o[p.id]=p;this._put(o);return p.updated},
+  async remove(id){const o=this._all();delete o[id];this._put(o)}
+};
+function meta(p){const nx=nextStep(p);return {id:p.id,name:p.name,topic:p.bg&&p.bg.topic||'',updated:p.updated,progress:progress(p),owner:p.owner||'',shared:!!p.shared,mine:true,grid:gridState(p),status:statusOf(p),stepLabel:nx==='ops'?'完了':((SK[nx].no==='0'||SK[nx].no==='✓')?'':SK[nx].no+' ')+SK[nx].nm,ai:p.aiFinal?p.aiFinal.verdict:((p.aiLog||[]).slice(-1)[0]||{}).verdict||''}}
+
+/* =================================================================
+   状態
+   ================================================================= */
+let ME='',LIST=[],P=null,RO=false,route={},saveT=null,hintOpen=false,UI={};
+const uid=()=>Math.random().toString(36).slice(2,10);
+function blank(name){
+  return {id:uid(),v:2,name:name||'新しい要件定義',owner:ME,shared:false,created:Date.now(),updated:Date.now(),
+    bg:{topic:'',requester:'',purpose:'',background:'',reportLevel:'',reportFreq:'',reportScore:'',dataOrigin:'',memo:''},
+    audiences:[],scenes:[],bqs:[],bqSeq:0,datasets:[],flow:{use:false,type:'goal',owner:'',steps:[]},
+    scenarios:[],glossary:[],reviews:{scenario:{},design:{},impl:{}},designChecks:{},hypotheses:[],changes:[],channels:{},clear:{},settings:{},aiLog:[],statusManual:'',approval:null};
+}
+function migrate(p){
+  const b=blank();for(const k in b)if(p[k]===undefined)p[k]=b[k];
+  ['scenario','design','impl'].forEach(k=>p.reviews[k]=p.reviews[k]||{});
+  p.clear=p.clear||{};p.settings=p.settings||{};p.aiLog=p.aiLog||[];
+  p.datasets.forEach(d=>{
+    if(!d.cols){d.cols=[];d.rank={num:[],date:[],str:[]};
+      [['nums','num'],['dates','date'],['strs','str']].forEach(([o,t])=>String(d[o]||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean).forEach(n=>{d.cols.push({n,t});d.rank[t].push(n)}));
+      if(d.sample&&!d.cols.length)d.cols=detectCols(d.sample);}
+    d.rank=d.rank||{num:[],date:[],str:[]};
+  });
+  p.audiences.forEach(a=>{a.dev=a.dev||{};if(!a.level)a.level=''});
+  p.scenarios.forEach(s=>{s.refine=s.refine||{};s.rough=s.rough||{};s.bqs.forEach(b=>b.data=b.data||[])});
+  return p;
+}
+function get(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],P)}
+function set(path,v){const ks=path.split('.');let o=P;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]]}o[ks.at(-1)]=v}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+const cellOf=b=>(b.why&&b.who)?b.why+'-'+b.who:'';
+const audOf=id=>P.audiences.find(a=>a.id===id);
+const audName=id=>{const a=audOf(id);return a?`${a.id} ${a.name||''}`:''};
+const rankCount=d=>(d.rank.num.length+d.rank.date.length+d.rank.str.length);
+const attrStr=(d,t)=>{const r=d.rank[t]||[];const rest=d.cols.filter(c=>c.t===t&&!r.includes(c.n)).map(c=>c.n);return r.length?r.join('、'):rest.join('、')};
+const MAIN=['start','1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3','finish'];
+const GRID9=['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3'];
+const STATUS=['下書き','要件整理中','データ認識中','設計中','レビュー待ち','承認済み','運用中','保留'];
+const STATUS_CLS={'下書き':'s0','要件整理中':'s1','データ認識中':'s1','設計中':'s1','レビュー待ち':'s2','承認済み':'s3','運用中':'s3','保留':'s4'};
+function okOf(p,k){try{return !!SK[k].ok(p)}catch(e){return false}}
+function hasContent(p,k){let st='';try{st=SK[k].stat(p)}catch(e){}return !!(st&&st!=='任意')}
+/* clear: クリア済み / ready: クリアできる / doing: 入力中 / locked: 前が未クリア / todo: 未着手 */
+function stepState(p,k){
+  if(p.clear&&p.clear[k])return 'clear';
+  if(okOf(p,k))return 'ready';
+  if(hasContent(p,k))return 'doing';
+  const i=MAIN.indexOf(k);
+  if(i>0&&!(p.clear&&p.clear[MAIN[i-1]]))return 'locked';
+  return 'todo';
+}
+function gridState(p){return GRID9.map(k=>stepState(p,k)==='clear'?'done':'')}
+function progress(p){return Math.round(MAIN.filter(k=>p.clear&&p.clear[k]).length/MAIN.length*100)}
+function clearCount(p){return MAIN.filter(k=>p.clear&&p.clear[k]).length}
+function nextStep(p){return MAIN.find(k=>!(p.clear&&p.clear[k]))||'ops'}
+function statusOf(p){
+  if(p.statusManual)return p.statusManual;
+  if(p.approval&&p.approval.at)return '承認済み';
+  const n=nextStep(p);
+  if(n==='ops')return 'レビュー待ち';
+  if(n==='start'&&!hasContent(p,'start'))return '下書き';
+  const r=SK[n].row;
+  return r===1?'データ認識中':r===2?'設計中':n==='finish'?'設計中':'要件整理中';
+}
+function markSvg(grid,cur,lg){return `<span class="mark${lg?' lg':''}">${grid.map((s,i)=>`<i class="${s==='done'?'d':''}${cur===i?' c':''}"></i>`).join('')}</span>`}
+const line1=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'';
+function stepSummary(p,k){
+  const A=p.audiences,cut=(s,n)=>{s=String(s||'');return s.length>(n||28)?s.slice(0,n||28)+'…':s};
+  switch(k){
+   case 'start':return [p.bg.topic,p.bg.purpose&&cut(p.bg.purpose,34)].filter(Boolean);
+   case '1-1':return A.map(a=>`${a.id} ${a.name||'?'}${a.sample?'（'+a.sample+'）':''}`);
+   case '1-2':return A.filter(a=>a.actions).map(a=>`${a.id} ${cut(line1(a.actions).replace(/^(短期|中長期)：/,''),24)}`);
+   case '1-3':{const b=p.bqs.filter(x=>x.text);const cells={};b.forEach(x=>{const c=cellOf(x);if(c)cells[c]=(cells[c]||0)+1});
+     return [`シーン ${p.scenes.length}・BQ ${b.length}件`,Object.entries(cells).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`${c}:${n}`).join(' ')].filter(Boolean)}
+   case '2-1':return p.datasets.map(d=>`${d.name||'?'}${d.key?'｜'+cut(d.key,18):''}`);
+   case '2-2':return p.datasets.filter(d=>rankCount(d)).map(d=>`${d.name}：${[d.rank.num[0],d.rank.date[0],d.rank.str[0]].filter(Boolean).join('・')}`);
+   case '2-3':return p.flow.use?[p.flow.steps.map(s=>s.name).filter(Boolean).join('→')]:(p.clear&&p.clear['2-3']?['今回は使わない']:[]);
+   case '3-1':return p.scenarios.map(s=>`${s.cell} ${s.topic||'無題'}（BQ${s.bqs.length}）`);
+   case '3-2':return p.scenarios.map(s=>`${cut(s.topic||'無題',12)}：${s.bqs.map(b=>chartName(b.chart)||'－').join('・')}`);
+   case '3-3':return REVIEWS.filter(r=>p.reviews[r[0]].done).map(r=>r[1]+' 済');
+   case 'finish':{const c=selfChecks(p);return [`チェック ${c.filter(x=>x.ok).length}/${c.length}`,p.approval&&p.approval.at?`承認：${p.approval.by==='ai'?'AI':p.approval.name||'人'}`:''].filter(Boolean)}
+   case 'ops':return p.changes.length?[`変更依頼 ${p.changes.length}件`]:[];
+  }
+  return [];
+}
+
+function save(){
+  if(RO)return;
+  P.updated=Date.now();
+  const el=document.getElementById('savest');if(el){el.textContent='保存中…';el.className='savest'}
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{try{await Store.save(P);const e=document.getElementById('savest');if(e){e.textContent='保存しました';e.className='savest'}}
+    catch(err){const e=document.getElementById('savest');if(e){e.textContent='保存できませんでした';e.className='savest err'}toast('保存できませんでした：'+(err&&err.message||'容量超過の可能性'))}},IS_MULTI?1200:350);
+}
+
+/* =================================================================
+   ルーティング  #/  #/p/ID  #/p/ID/STEP/TAB
+   ================================================================= */
+function parse(){const h=location.hash.replace(/^#\/?/,'').split('/');return h[0]==='p'?{pid:h[1],step:h[2]||'',tab:h[3]||''}:{}}
+const go=h=>{if(location.hash===h)onRoute();else location.hash=h};
+async function onRoute(){
+  route=parse();
+  if(route.pid){
+    if(!P||P.id!==route.pid){
+      try{P=migrate(await Store.get(route.pid));RO=!!(IS_MULTI&&P.owner&&ME&&P.owner!==ME)}
+      catch(e){toast('この要件定義は開けませんでした');P=null;go('#/');return}
+    }
+  }else{P=null;RO=false;LIST=await Store.list().catch(e=>{if(IS_FB)toast('一覧を読み込めませんでした（権限がない可能性があります）');return []})}
+  render();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',onRoute);
+
+/* =================================================================
+   描画の土台
+   ================================================================= */
+function bar(){
+  const brand=`<a class="brand" href="#/">${markSvg(P?gridState(P):['done','','','','done','','','','done'],-1)}<span>要件定義スーパーフォーマット</span></a>`;
+  const right=`${P?`<span class="savest" id="savest">${RO?'閲覧のみ':'保存しました'}</span>`:''}${IS_MULTI&&ME?`<span class="savest">${esc(ME)}</span>`:''}${IS_FB?'<button class="btn quiet sm" data-act="fb-logout">ログアウト</button>':''}<button class="btn quiet sm" data-act="ai-settings">AI設定</button>`;
+  if(!P)return `<header class="bar">${brand}<span class="sp"></span>${right}</header>`;
+  return `<header class="bar">${brand}<nav class="crumb"><span class="sep">/</span><a href="#/">一覧</a><span class="sep">/</span><a href="#/p/${P.id}">${esc(P.name)}</a></nav><span class="sp"></span>${right}</header>${RO?'<div class="robanner">ほかの人の要件定義です。閲覧のみできます（出力・複製は可能）。</div>':''}`;
+}
+function render(){
+  let h=bar();
+  if(!P)h+=renderHome();
+  else h+=`<div class="shell">${sidebar()}<div class="content">${route.step?renderStep():renderOverview()}</div></div>`;
+  if(UI.modal)h+=modalHTML();
+  const app=document.getElementById('app');app.innerHTML=h;
+  document.body.classList.toggle('ro',RO);
+  if(RO)app.querySelectorAll('.content input,.content select,.content textarea').forEach(e=>e.disabled=true);
+}
+const fmtDate=t=>{if(!t)return '';const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const fmtTime=t=>{if(!t)return '';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const pill=s=>`<span class="pill ${STATUS_CLS[s]||'s0'}">${esc(s)}</span>`;
+
+/* ---------- 一覧 ---------- */
+function renderHome(){
+  const f=UI.filter||(UI.filter={who:'all',st:'',q:''});
+  let rows=LIST.slice();
+  if(f.who==='mine')rows=rows.filter(x=>x.mine!==false);
+  if(f.who==='shared')rows=rows.filter(x=>x.mine===false);
+  if(f.st)rows=rows.filter(x=>x.status===f.st);
+  if(f.q)rows=rows.filter(x=>(x.name+' '+(x.topic||'')+' '+(x.owner||'')).toLowerCase().includes(f.q.toLowerCase()));
+  rows.sort((a,b)=>b.updated-a.updated);
+  const counts={};LIST.forEach(x=>counts[x.status]=(counts[x.status]||0)+1);
+  const empty=!LIST.length;
+  return `<main class="wrap wide">
+  ${empty?`<section class="hero"><div><h1>3×3の9マスを、<br>ひとつずつクリアしていく。</h1>
+    <p>誰が見るのか、何を問うのか、どのデータで答えるのか。BIダッシュボードの要件定義を、9つのステップにしました。迷ったところはAIに判断を任せられます。</p>
+    <div class="acts"><button class="btn lg" data-act="new">新しく始める</button><button class="btn line lg" data-act="sample">記入例を開く</button></div></div>
+    <div class="heroboard" aria-hidden="true">${heroBoard()}</div></section>`
+  :`<div class="listhead"><h1>要件定義の一覧</h1><div class="acts"><button class="btn" data-act="new">新しく始める</button><button class="btn line" data-act="sample">記入例を開く</button><button class="btn quiet" data-act="import">ファイルから読み込む</button></div></div>
+  <div class="stats">${STATUS.filter(s=>counts[s]).map(s=>`<button class="stat ${f.st===s?'on':''}" data-act="flt-st" data-v="${esc(s)}"><b>${counts[s]}</b>${pill(s)}</button>`).join('')}${f.st?'<button class="btn quiet sm" data-act="flt-st" data-v="">絞り込みを解除</button>':''}</div>
+  <div class="filters"><input type="search" id="q" value="${esc(f.q)}" placeholder="名前・テーマ・作成者で検索">${IS_MULTI?`<span class="seg">${[['all','すべて'],['mine','自分'],['shared',SHARE_L]].map(([k,l])=>`<button class="${f.who===k?'on':''}" data-act="flt-who" data-v="${k}">${l}</button>`).join('')}</span>`:''}</div>
+  <div class="tw"><table class="plt"><thead><tr><th>要件定義</th><th>ステータス</th><th>進み具合</th><th>いまのステップ</th>${IS_MULTI?'<th>作成者</th>':''}<th>AIの判断</th><th>更新</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr data-act="open" data-id="${x.id}" tabindex="0"><td><div class="nm">${esc(x.name)}</div><div class="muted">${esc(x.topic||'')}</div></td><td>${pill(x.status||'下書き')}</td>
+   <td><div class="prog">${markSvg(x.grid||Array(9).fill(''),-1)}<span>${x.progress||0}%</span></div></td><td>${esc(x.stepLabel||'')}</td>${IS_MULTI?`<td class="muted">${esc(x.mine===false?x.owner:'自分')}</td>`:''}<td>${x.ai?`<span class="tag ${x.ai==='承認推奨'||x.ai==='クリア'?'ok':'guess'}">${esc(x.ai)}</span>`:'<span class="muted">—</span>'}</td><td class="muted">${fmtDate(x.updated)}</td></tr>`).join('')||`<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">条件に合う要件定義はありません。</td></tr>`}
+  </tbody></table></div>`}
+  </main>`;
+}
+function heroBoard(){
+  const rows=['要件整理','データ認識','設計'];
+  const q=[['オーディエンス','誰が見る？'],['職責と打ち手','何ができる？'],['シーンとBQ','いつ何を問う？'],['粒度・属性','何がある？'],['項目評価','何が大事？'],['関係性整理','どうつながる？'],['シナリオ構想','誰に何を？'],['ラフスケッチ','どう見せる？'],['推敲','みんなで磨く']];
+  let hb='';rows.forEach((r,i)=>{hb+=`<div class="rl">${r}</div>`;for(let j=0;j<3;j++){const x=q[i*3+j];hb+=`<div class="t"><b>${i+1}-${j+1}</b>${x[0]}<br><span>${x[1]}</span></div>`}});
+  return hb;
+}
+
+/* ---------- サイドバー ---------- */
+const ST_ICON={clear:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="currentColor"/><path d="m4.6 8.2 2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+ ready:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>',
+ doing:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2a6.8 6.8 0 0 1 0 13.6z" fill="currentColor"/></svg>',
+ todo:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+ locked:'<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'};
+const ST_LABEL={clear:'クリア',ready:'クリアできます',doing:'入力中',todo:'未着手',locked:'前のステップが未クリア'};
+function sidebar(){
+  const st=statusOf(P),n=clearCount(P);
+  const item=k=>{const s=SK[k],state=stepState(P,k),sum=stepSummary(P,k),c=P.clear[k];
+    const warn=state==='clear'&&!okOf(P,k)&&!s.opt;
+    return `<a class="sbi ${state} ${route.step===k?'cur':''}" href="#/p/${P.id}/${k}" title="${ST_LABEL[state]}"><span class="ic">${ST_ICON[state]}</span><span class="tx"><span class="t1"><span class="no">${s.no==='0'||s.no==='✓'||s.no==='+'?'':s.no}</span>${esc(s.nm)}${s.opt?'<span class="opt">任意</span>':''}${c&&c.by==='ai'?'<span class="by">AI</span>':''}${warn?'<span class="wn" title="クリア後に条件を満たさなくなっています">!</span>':''}</span>${sum.length?`<span class="sm">${sum.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}</span></a>`};
+  let h=`<aside class="sb noprint ${UI.sbOpen?'open':''}"><button class="sbtoggle btn quiet sm" style="display:none;width:100%;margin-bottom:8px" data-act="sb-toggle">${UI.sbOpen?'ステップ一覧を閉じる':'ステップ一覧を開く'}</button><div class="sbp"><a class="sbn" href="#/p/${P.id}">${esc(P.name)}</a><div class="sbs">${pill(st)}<span class="muted">${n}/${MAIN.length} クリア</span></div><div class="meter"><i style="width:${progress(P)}%"></i></div></div>
+  <a class="sbi ov ${!route.step?'cur':''}" href="#/p/${P.id}"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" fill="currentColor"/></svg></span><span class="tx"><span class="t1">概要とステータス</span></span></a>
+  <div class="sbg">準備</div>${item('start')}`;
+  [['1 要件整理',['1-1','1-2','1-3']],['2 データ認識',['2-1','2-2','2-3']],['3 設計',['3-1','3-2','3-3']]].forEach(([g,ks])=>{h+=`<div class="sbg">${g}</div>${ks.map(item).join('')}`});
+  h+=`<div class="sbg">仕上げ</div>${item('finish')}${item('ops')}
+  <div class="sbf editable-only"><button class="btn ai sm" data-act="ai-open">${AI_IC}AIアシスタント</button></div></aside>`;
+  return h;
+}
+
+/* ---------- 概要 ---------- */
+function renderOverview(){
+  const nx=nextStep(P),ns=SK[nx],st=statusOf(P);
+  const tile=(k,cls)=>{const s=SK[k],state=stepState(P,k);let stat='';try{stat=s.stat(P)}catch(e){}
+    return `<a class="tile ${state} ${s.opt?'opt':''} ${cls||''}" href="#/p/${P.id}/${k}"><span class="no">${s.no}</span><span class="nm">${s.nm}</span><span class="q">${s.q}</span><span class="st">${state==='clear'?(P.clear[k].by==='ai'?'AIがクリア':'クリア'):state==='ready'?'クリアできます':stat?esc(stat):state==='locked'?'前のステップが未クリア':'未着手'}</span></a>`};
+  const rows=[['要件整理','人と問い'],['データ認識','使えるデータ'],['設計','画面と合意']];
+  let b=`<div></div>${tile('start','prep')}`;rows.forEach((r,i)=>{b+=`<div class="rh"><b>${r[0]}</b><span>${r[1]}</span></div>`;for(let j=1;j<=3;j++)b+=tile(`${i+1}-${j}`)});
+  const log=(P.aiLog||[]).slice(-6).reverse();
+  return `<main class="wrap">
+  <div class="ph"><div class="grow"><h1>${esc(P.name)}</h1><div class="sub">${esc(P.bg.topic||'テーマ未入力')}${P.bg.requester?'　依頼者：'+esc(P.bg.requester):''}</div></div>
+   ${RO?`<button class="btn line sm" data-act="dup">複製して自分の要件定義にする</button>`:''}
+   <div class="editable-only" style="display:flex;gap:6px;flex-wrap:wrap">${IS_MULTI?`<button class="btn quiet sm" data-act="share">${P.shared?SHARE_L+'を止める':(IS_GAS?'社内に公開':'ほかの人に共有')}</button>`:''}<button class="btn quiet sm" data-act="rename">名前を変える</button><button class="btn quiet sm" data-act="dup">複製</button><button class="btn quiet sm" data-act="del">削除</button></div></div>
+  <div class="ovgrid">
+   <div class="nextcta"><div class="grow"><div class="k">${nx==='ops'?'すべてのステップをクリアしました':'次にクリアするステップ'}</div><div class="q">${nx==='ops'?'承認・リリース後の運用へ':`${ns.no==='0'||ns.no==='✓'?'':ns.no+' '}${ns.nm}：${ns.q}`}</div></div><a class="btn" href="#/p/${P.id}/${nx==='ops'?'finish':nx}">${nx==='ops'?'仕上げを見る':'始める'}</a></div>
+   <div class="stbox"><div class="k">ステータス</div><div class="row1">${pill(st)}<select data-act-change="status" class="editable-only" aria-label="ステータスを変更"><option value="">自動（進み具合から）</option>${STATUS.map(s=>`<option ${P.statusManual===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="muted">${clearCount(P)}/${MAIN.length} クリア・更新 ${fmtTime(P.updated)}</div></div>
+  </div>
+  <div class="board">${b}</div>
+  <div class="sidetiles"><div class="blank"></div>${tile('finish')}${tile('ops')}</div>
+  <section class="aibox editable-only"><div class="grow"><h3>${AI_IC}AIにおまかせで進める</h3><p>次のステップから順に、AIが下書きを作り、判断してクリアしていきます。データの登録とレビューは人が行うため、そこで止まります。</p>
+   <label class="toggle"><input type="checkbox" data-p="settings.aiClear" ${P.settings.aiClear?'checked':''}>AIの判断でステップをクリアしてよい</label>
+   <label class="toggle"><input type="checkbox" data-p="settings.aiApprove" ${P.settings.aiApprove?'checked':''}>AIの最終判断で「承認済み」にしてよい</label></div>
+   <div class="aiacts"><button class="btn ai" data-act="ai-auto">おまかせで進める</button>${UI.undo&&UI.undo.id===P.id?'<button class="btn quiet sm" data-act="ai-undo">AIの変更を元に戻す</button>':''}</div></section>
+  ${log.length?`<section class="panel"><h3>AIの判断履歴</h3><div class="ailog">${log.map(l=>`<div><span class="muted">${fmtTime(l.at)}</span><span class="tag ${/クリア|承認/.test(l.verdict)?'ok':'guess'}">${esc(l.verdict)}</span><b>${esc(SK[l.step]?SK[l.step].nm:l.step)}</b><span>${esc(l.summary||'')}</span></div>`).join('')}</div></section>`:''}
+  </main>`;
+}
+
+
+/* ---------- step frame ---------- */
+const STEP_R={'start':rStart,'1-1':rAud,'1-2':rDuty,'1-3':rSceneBq,'2-1':rData,'2-2':rEval,'2-3':rFlow,'3-1':rScn,'3-2':rRough,'3-3':rReview,'finish':rFinish,'ops':rOps};
+const ORDER=['start','1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3','finish','ops'];
+function renderStep(){
+  const s=SK[route.step];if(!s)return renderOverview();
+  const tab=route.tab||(s.tabs?s.tabs[0][0]:'');
+  const i=ORDER.indexOf(s.k),prev=ORDER[i-1],next=ORDER[i+1];
+  const gi=GRID9.indexOf(s.k),state=stepState(P,s.k),c=P.clear[s.k];
+  let h=`<main class="wrap">
+  <div class="stephead noprint"><div class="grow"><div class="stepnav">${markSvg(gridState(P),gi)}<span class="code">${s.no==='0'||s.no==='✓'||s.no==='+'?'':'Step '+s.no}</span><span>${esc(s.nm)}${s.opt?'（任意）':''}</span><span class="stchip ${state}">${ST_ICON[state]}${ST_LABEL[state]}${c&&c.by==='ai'?'（AI）':''}</span></div>
+  <h1>${esc(s.q)}</h1><p class="lead">${esc(s.lead)}</p></div>
+  <div class="hacts"><button class="hintbtn ${hintOpen?'on':''}" data-act="hint" aria-expanded="${hintOpen}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.5"/><circle cx="8" cy="11.6" r=".4" fill="currentColor"/></svg>ヒント</button><button class="hintbtn aib editable-only" data-act="ai-open">${AI_IC}AI</button></div></div>
+  ${hintOpen?`<div class="hints noprint"><ul>${s.hint.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${s.ex?`<div class="ex">記入例：${esc(s.ex)}</div>`:''}</div>`:''}
+  ${state==='locked'?`<div class="lockbar noprint">前のステップ「${esc(SK[prev].nm)}」がまだクリアされていません。先に入力しておくこともできます。<a href="#/p/${P.id}/${prev}">前のステップへ</a></div>`:''}
+  ${c&&c.note?`<div class="clearnote noprint">${c.by==='ai'?'AIの判断：':'メモ：'}${esc(c.note)}</div>`:''}`;
+  if(s.tabs)h+=`<nav class="tabs noprint">${s.tabs.map(([k,l])=>`<a href="#/p/${P.id}/${s.k}/${k}" class="${tab===k?'on':''}">${l}${tabCount(s.k,k)}</a>`).join('')}</nav>`;
+  h+=STEP_R[s.k](tab);
+  let nextHref=next?`#/p/${P.id}/${next}`:`#/p/${P.id}`,nextLabel=next?`次へ：${SK[next].nm}`:'概要に戻る',subNext='';
+  if(s.tabs){const ti=s.tabs.findIndex(t=>t[0]===tab);if(ti<s.tabs.length-1){subNext=`<a class="btn quiet" href="#/p/${P.id}/${s.k}/${s.tabs[ti+1][0]}">次へ：${s.tabs[ti+1][1]}</a>`}}
+  const ok=okOf(P,s.k);
+  const clearBtn=RO?'':state==='clear'?`<button class="btn quiet" data-act="unclear">クリアを取り消す</button><a class="btn" href="${nextHref}">${esc(nextLabel)}</a>`
+    :ok?`<button class="btn go" data-act="clear">このステップをクリア</button>`
+    :`<button class="btn quiet editable-only" data-act="ai-judge">AIに判断を任せる</button><button class="btn" disabled title="${esc(s.hint[0])}">このステップをクリア</button>`;
+  h+=`</main><footer class="foot noprint"><div class="in"><a class="btn quiet" href="${prev?`#/p/${P.id}/${prev}`:`#/p/${P.id}`}">戻る</a><span class="msg ${ok?'ok':''}">${state==='clear'?'クリア済み。内容はいつでも直せます':ok?'クリアの条件を満たしています':'目安：'+esc(s.hint[0])}</span>${subNext}${clearBtn}</div></footer>`;
+  return h;
+}
+function tabCount(k,t){
+  if(k==='1-3'){if(t==='scene')return `<span class="c">${P.scenes.length}</span>`;if(t==='bq')return `<span class="c">${P.bqs.filter(b=>b.text).length}</span>`;if(t==='nine'){const a=P.bqs.filter(b=>b.text);return `<span class="c">${a.filter(b=>cellOf(b)).length}/${a.length}</span>`}}
+  return '';
+}
+
+/* 入力部品 */
+const T=(p,ph,a)=>`<input type="text" data-p="${p}" value="${esc(get(p))}" placeholder="${esc(ph||'')}" ${a||''}>`;
+const TA=(p,ph,r)=>`<textarea data-p="${p}" rows="${r||3}" placeholder="${esc(ph||'')}">${esc(get(p))}</textarea>`;
+const SL=(p,opts,ph,re)=>{const v=get(p)??'';return `<select data-p="${p}" ${re?'data-re':''}><option value="">${esc(ph||'選択')}</option>${opts.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`};
+const F=(label,inner,small)=>`<label class="f"><span>${label}${small?`<small>${small}</small>`:''}</span>${inner}</label>`;
+const X=(act,i,j)=>`<button class="x editable-only" title="削除" aria-label="削除" data-act="${act}" data-i="${i}"${j!=null?` data-j="${j}"`:''}>×</button>`;
+
+/* =================================================================
+   0. はじめに
+   ================================================================= */
+function rStart(){
+  const lv=[['P','なにもしていない'],['Q','表＋コメント'],['R','グラフ＋コメント'],['S','システムのレポート']];
+  const og=[['A','担当者のPCの中'],['B','共有フォルダの複数人の入力'],['C','システム出力＋手作業'],['D','システム出力のみ']];
+  return `<div class="panel"><div class="cols">${F('テーマ',T('bg.topic','例：店舗マネージャー会議用の退会防止レポート'))}${F('依頼者',T('bg.requester','例：高橋エリア統括'))}</div>
+  ${F('目的','<textarea data-p="bg.purpose" rows="2" placeholder="例：退会が増えている店舗を早く見つけ、声かけなどの手を打てるようにする">'+esc(P.bg.purpose)+'</textarea>','何のために作るのかを一文で')}
+  ${F('背景',TA('bg.background','依頼者の言葉をそのまま残しておくのがおすすめです',5),'自由記述')}</div>
+  <div class="panel"><h3>今の状況</h3><div class="cols">${F('今のレポート',SL('bg.reportLevel',lv))}${F('頻度',SL('bg.reportFreq',['都度','日次','週次','月次','四半期','年次','なし']))}${F('満足度',T('bg.reportScore','100点中 例：50'))}${F('データの出どころ',SL('bg.dataOrigin',og))}</div>
+  ${F('メモ',TA('bg.memo','困りごと、今のレポートの内容など',2))}</div>`;
+}
+
+/* =================================================================
+   1-1 オーディエンス
+   ================================================================= */
+function nextAid(){const u=new Set(P.audiences.map(a=>a.id));for(let i=0;i<26;i++){const c=String.fromCharCode(65+i);if(!u.has(c))return c}return 'Z'+P.audiences.length}
+function rAud(){
+  const rows=P.audiences.map((a,i)=>`<div class="arow"><span class="aid"><input data-p="audiences.${i}.id" value="${esc(a.id)}" aria-label="ID"></span>
+   ${T(`audiences.${i}.name`,'役職（例：エリア統括）')}${T(`audiences.${i}.sample`,'実在の1人（例：高橋さん）')}<span class="c4">${T(`audiences.${i}.count`,'人数 例：5人')}</span><span class="c5">${SL(`audiences.${i}.level`,LEVELS,'職位')}</span>${X('aud-del',i)}</div>`).join('');
+  const warn=P.audiences.length===1?`<p class="muted" style="color:var(--amber)">もう1人以上あげましょう。上司や部下など、周りの人も入れます。</p>`:'';
+  return `<div class="panel">${P.audiences.length?`<div class="alabels"><span>ID</span><span>オーディエンス</span><span>サンプルユーザ</span><span class="c4">人数</span><span class="c5">職位</span><span></span></div><div class="alist">${rows}</div>`:'<div class="empty">まだいません。下のボタンから追加します。</div>'}
+  ${warn}<div class="quick editable-only"><button class="btn line sm" data-act="aud-add">＋ 追加</button><span class="muted">よくある職位から：</span>${LEVELS.map(l=>`<button class="chip" data-act="aud-add" data-lv="${l[0]}">${l[1]}</button>`).join('')}</div></div>`;
+}
+
+/* =================================================================
+   1-2 職責と打ち手
+   ================================================================= */
+const DEV_IC={pc:'<rect x="2" y="3" width="12" height="8" rx="1"/><path d="M5 14h6"/>',mobile:'<rect x="5" y="1.5" width="6" height="13" rx="1"/>',tablet:'<rect x="3" y="1.5" width="10" height="13" rx="1"/>',display:'<rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M8 11.5v3"/>',email:'<rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="m2.5 4.5 5.5 4 5.5-4"/>',chat:'<path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/>'};
+function rDuty(){
+  if(!P.audiences.length)return `<div class="empty">先に <a href="#/p/${P.id}/1-1">1-1 オーディエンス</a> を追加してください。</div>`;
+  return P.audiences.map((a,i)=>`<section class="acard"><header><span class="aid">${esc(a.id)}</span><span class="nm">${esc(a.name||'（役職未入力）')}${a.ai?'<span class="ai-badge">AI案</span>':''}</span><span class="muted">${esc(a.sample||'')}${a.count?'・'+esc(a.count):''}</span><span style="margin-left:auto" class="seg" role="group" aria-label="根拠">${['事実','憶測'].map(x=>`<button class="${(a.basis||'')===x?'on':''}" data-act="set" data-p="audiences.${i}.basis" data-v="${x}">${x}</button>`).join('')}</span></header>
+  <div><div class="cols">${F('職責',TA(`audiences.${i}.duties`,'1. 担当エリアの会員数の進み具合を管理する\n2. 店舗マネージャーを支援する',3),'何に責任を持つ？')}${F('打ち手',TA(`audiences.${i}.actions`,'短期：退会が増えた店舗への声かけ依頼\n中長期：プログラムの入れ替え提案',3),'何ができる？')}</div>
+  <div class="quick editable-only" style="margin:-4px 0 12px"><span class="muted">よくある例を入れる：</span>${LEVELS.map(l=>`<button class="chip" data-act="role-ex" data-i="${i}" data-lv="${l[0]}">${l[1]}</button>`).join('')}</div>
+  <div class="f" style="margin:0"><span>使うデバイス</span><div class="dev">${DEVICES.map(([k,l])=>`<button class="${a.dev[k]?'on':''}" data-act="dev" data-i="${i}" data-k="${k}" aria-pressed="${!!a.dev[k]}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">${DEV_IC[k]}</svg>${l}</button>`).join('')}</div></div></div></section>`).join('');
+}
+
+/* =================================================================
+   1-3 シーン・BQ・9マス表
+   ================================================================= */
+function rSceneBq(tab){
+  if(tab==='bq')return rBq();
+  if(tab==='nine')return rNine();
+  const b=UI.sb||(UI.sb={w:'会議で',x:'操作できるダッシュボードを',h:'PCで',m:''});
+  const sent=`${b.m?b.m+'、':''}${b.w}、${b.x}${b.h}見る`;
+  const rows=P.scenes.map((s,i)=>`<div class="srow">${SL(`scenes.${i}.freq`,['日次','週次','月次','四半期','年次','都度'],'頻度')}${T(`scenes.${i}.text`,'例：毎月第1月曜の午後、1時間の店舗マネージャー会議')}${X('scene-del',i)}</div>`).join('');
+  return `<div class="panel"><h3>シーン<span class="muted">任意（シナリオ構想では必須）</span></h3>${rows||'<div class="empty">まだありません。</div>'}
+  <div class="quick editable-only"><button class="btn line sm" data-act="scene-add">＋ 追加</button></div></div>
+  <div class="panel editable-only"><h3>組み合わせて考える</h3><div class="builder">
+   <div class="g"><b>いつ</b><div class="chips">${SC_WHEN.map(x=>`<button class="chip ${b.w===x?'on':''}" data-act="sb" data-k="w" data-v="${x}">${x}</button>`).join('')}</div></div>
+   <div class="g"><b>何を</b><div class="chips">${SC_WHAT.map(x=>`<button class="chip ${b.x===x?'on':''}" data-act="sb" data-k="x" data-v="${x}">${x}</button>`).join('')}</div></div>
+   <div class="g"><b>どうやって</b><div class="chips">${SC_HOW.map(x=>`<button class="chip ${b.h===x?'on':''}" data-act="sb" data-k="h" data-v="${x}">${x}</button>`).join('')}</div></div></div>
+   <div class="sentence"><input type="text" id="sbm" value="${esc(b.m)}" placeholder="具体的に（例：月初の会議の前に）" style="max-width:240px"><span class="s">${esc(sent)}</span><button class="btn sm" data-act="sb-add">このシーンを追加</button></div></div>`;
+}
+function rBq(){
+  const notes=P.bqs.map((b,i)=>`<div class="note"><span class="id">#${esc(b.id)}${b.ai?'<span class="ai-badge">AI案</span>':''}</span>${X('bq-del',i)}
+   <textarea data-p="bqs.${i}.text" rows="2" placeholder="問いを書く">${esc(b.text)}</textarea>
+   <div class="ft"><span class="seg">${['事実','憶測'].map(x=>`<button class="${b.type===x?'on':''}" data-act="set" data-p="bqs.${i}.type" data-v="${x}">${x}</button>`).join('')}</span>
+   <select data-p="bqs.${i}.aud" data-re aria-label="誰の問い"><option value="">誰の問い？</option>${P.audiences.map(a=>`<option value="${esc(a.id)}" ${b.aud===a.id?'selected':''}>${esc(a.id+' '+(a.name||''))}</option>`).join('')}</select></div></div>`).join('');
+  const have=new Set(P.bqs.map(b=>b.text));
+  return `<div class="addbq editable-only"><input type="text" id="bqin" placeholder="問いを入力して Enter（例：退会が増えている店舗はあるか?）" enterkeyhint="done"><button class="btn" data-act="bq-add">貼る</button></div>
+  <div class="nineWrap"><div>${P.bqs.length?`<div class="wall">${notes}</div>`:'<div class="empty">付箋に1つずつ問いを書いていきます。ヒアリングで聞いたことは「事実」、こちらの推測は「憶測」にします。</div>'}</div>
+  <aside class="tray editable-only"><h4>進捗会議の4つの問い</h4><div class="muted">目標を追う会議なら、ほぼ必ず出てくる問いです。</div>
+  <div class="tmpl" style="margin-top:10px">${PROGRESS4.map((t,i)=>`<button data-act="bq-tmpl" data-i="${i}" class="${have.has(t[0])?'used':''}"><b>#${i+1}</b><div>${t[0]}<br><span>${t[1]}</span></div></button>`).join('')}</div>
+  ${P.flow.use?`<p class="muted" style="margin-top:12px">業務フロー図からの候補は <a href="#/p/${P.id}/2-3">2-3</a> で追加できます。</p>`:''}</aside></div>`;
+}
+function nineHTML(o){
+  o=o||{};
+  let h=`<div class="nine ${o.picking?'picking':''}"><div></div>${['A','B','C'].map(y=>`<div class="h">${WHY_N[y].replace('（','<br>（')}</div>`).join('')}`;
+  ['3','2','1'].forEach(w=>{h+=`<div class="h row">${WHO_N[w]}</div>`;['A','B','C'].forEach(y=>{const c=y+'-'+w;
+    const items=P.bqs.filter(b=>b.text&&cellOf(b)===c);
+    const cls=[o.sel===c?'sel':'',o.hl&&o.hl===w?'hl':'',o.rec&&o.rec.includes(c)?'rec':''].join(' ');
+    h+=`<div class="cell ${cls}" ${o.act?`data-act="${o.act}" data-c="${c}" role="button" tabindex="0"`:''}><span class="lab">${c}</span>${items.map(b=>`<button class="mini-note ${b.discuss?'discuss':''} ${UI.pick===b.id?'sel':''}" ${o.noteAct?`data-act="${o.noteAct}" data-id="${esc(b.id)}"`:'tabindex="-1"'} title="${esc(b.text)}"><b>#${esc(b.id)}</b>${o.full?esc(b.text):''}</button>`).join('')}</div>`})});
+  return h+'</div>';
+}
+function rNine(){
+  const list=P.bqs.filter(b=>b.text);
+  if(!list.length)return `<div class="empty">先に「BQを出す」で付箋を貼ってください。</div>`;
+  const pk=list.find(b=>b.id===UI.pick);
+  const un=list.filter(b=>!cellOf(b));
+  const hl=pk&&audOf(pk.aud)?audOf(pk.aud).level:'';
+  return `<div class="nineWrap"><div>${nineHTML({picking:!!pk,act:'nine-put',noteAct:'nine-pick',hl,full:true})}
+  <p class="muted" style="margin-top:8px">付箋を選んでから、置きたいマスを押します。オレンジは「要議論」。</p></div>
+  <aside class="tray"><h4>${pk?'選択中の付箋':'まだ置いていない付箋'}<span class="muted">${pk?'':`　${un.length}件`}</span></h4>
+  ${pk?`<div class="mini-note sel" style="font-size:14px;padding:8px 10px;margin-top:8px"><b>#${esc(pk.id)}</b>${esc(pk.text)}</div>
+   <div class="selbox">${hl?`<div>主要オーディエンスは <b>${esc(WHO_N[hl])}</b> です。</div>`:''}
+   <div style="margin:8px 0">${cellOf(pk)?`いまの位置：<b>${cellOf(pk)}</b>`:'まだ置いていません'}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap" class="editable-only"><button class="btn quiet sm" data-act="nine-discuss">${pk.discuss?'要議論を外す':'要議論にする'}</button>${cellOf(pk)?'<button class="btn quiet sm" data-act="nine-clear">マスから外す</button>':''}<button class="btn quiet sm" data-act="nine-done">選択をやめる</button></div></div>`
+  :`<div class="list">${un.map(b=>`<button class="mini-note" data-act="nine-pick" data-id="${esc(b.id)}"><b>#${esc(b.id)}</b>${esc(b.text)}</button>`).join('')||'<span class="muted">すべて置きました。</span>'}</div>`}
+  </aside></div>
+  <div class="panel" style="margin-top:16px"><h3>迷ったときの目安<span class="muted">迷ったらアドホックに置き、あとで定常に移せるか考える</span></h3><div class="rules">
+  <div><b>アドホック分析</b><ul><li>まだ結果を見たことがない</li><li>一度見れば満足する</li><li>打ち手までの時間が長い</li></ul></div>
+  <div><b>定常・目標あり</b><ul><li>進捗管理の目標に関係する</li><li>組織の中で共通の認識がある</li></ul></div>
+  <div><b>定常・目標なし</b><ul><li>結果を見たあとの手順が決まっている（業務運用）</li></ul></div></div></div>`;
+}
+
+/* =================================================================
+   2-1 データ
+   ================================================================= */
+function parseSample(s){return String(s||'').replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':','))}
+function detectCols(sample){
+  const rows=parseSample(sample);if(!rows.length)return [];
+  const head=rows[0],body=rows.slice(1);
+  return head.map((n,ci)=>{n=n.trim();const vals=body.map(r=>(r[ci]||'').trim()).filter(Boolean);
+    let t='str';
+    if(/ID|ｺｰﾄﾞ|コード|番号|No\.?$|code|CD$/i.test(n))t='str';
+    else if(/日|日付|年月|時刻|date|time/i.test(n)||(vals.length&&vals.every(v=>/^\d{4}[\/\-.]\d{1,2}([\/\-.]\d{1,2})?/.test(v)||/^\d{1,2}:\d{2}/.test(v))))t='date';
+    else if(vals.length&&vals.every(v=>/^[-+]?[¥$]?[\d,]+(\.\d+)?%?$/.test(v)))t='num';
+    else if(/^(年|月)$/.test(n))t='date';
+    return {n,t}}).filter(c=>c.n);
+}
+const TNAME={num:'数値',date:'日付',str:'文字列'};
+function rData(){
+  const cards=P.datasets.map((d,i)=>{
+    const rows=parseSample(d.sample);
+    const prev=rows.length?`<div class="preview"><table><tr>${rows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows.slice(1,7).map(r=>`<tr>${rows[0].map((_,k)=>`<td>${esc(r[k]||'')}</td>`).join('')}</tr>`).join('')}</table></div>`:'';
+    return `<section class="dcard"><header><input type="text" data-p="datasets.${i}.name" value="${esc(d.name)}" placeholder="データ名（例：売上実績）" data-re>${X('data-del',i)}</header><div>
+    ${F('データの中身を貼り付け',TA(`datasets.${i}.sample`,'Excelで列名＋5行ほどをコピーして、ここに貼り付けます',3),'列の種類を自動で判定します')}${prev}
+    ${d.cols.length?`<div class="f" style="margin-top:14px"><span>列と種類<small>種類を押すと切り替わります</small></span><div class="colgrid">${d.cols.map((c,k)=>`<span class="colchip"><span>${esc(c.n)}</span><button class="t-${c.t}" data-act="col-type" data-i="${i}" data-k="${k}">${TNAME[c.t]}</button></span>`).join('')}</div></div>`:''}
+    <div class="f" style="margin-top:14px"><span>粒度（1行を特定する列の組み合わせ）<small>列を押すと追加されます</small></span>
+     <div class="keyline">${T(`datasets.${i}.key`,'例：利用日×時刻×店舗ID×会員ID')}</div>
+     ${d.cols.length?`<div class="chips editable-only" style="margin-top:6px">${d.cols.map((c,k)=>`<button class="chip" data-act="key-add" data-i="${i}" data-k="${k}">${esc(c.n)}</button>`).join('')}<button class="chip" data-act="key-clear" data-i="${i}">クリア</button></div>`:''}</div>
+    <div class="cols">${F('更新頻度',SL(`datasets.${i}.update`,UPDATE))}${F('置き場所（URL）',T(`datasets.${i}.url`,'https:\/\/…'))}</div>
+    <details class="more"><summary>くわしく（明細・形式・スクリーンショット）</summary><div class="cols" style="margin-top:8px">${F('明細・履歴',SL(`datasets.${i}.detail`,['なし','明細あり（明細番号がある）','履歴あり（取得日がある）','わからない']))}${F('形式',SL(`datasets.${i}.shape`,['縦持ち','横持ち（月が列に並ぶ）','わからない']))}</div>
+     <div class="f"><span>スクリーンショット</span><input type="file" accept="${'image/'+'*'}" data-img="datasets.${i}.img" class="editable-only">${d.img?`<img class="imgprev" src="${d.img}" alt="データのスクリーンショット"><button class="btn quiet sm editable-only" style="margin-top:6px" data-act="img-clear" data-p="datasets.${i}.img">画像を外す</button>`:''}</div></details>
+    </div></section>`}).join('');
+  return `${cards||'<div class="empty" style="margin-bottom:14px">使う予定のデータを1つずつ登録します。システムにまだないデータも、イメージを貼っておくと開発者が助かります。</div>'}
+  <button class="btn line editable-only" data-act="data-add">＋ データを追加</button>`;
+}
+
+/* =================================================================
+   2-2 項目評価
+   ================================================================= */
+function rEval(){
+  if(!P.datasets.length)return `<div class="empty">先に <a href="#/p/${P.id}/2-1">2-1 粒度・属性</a> でデータを登録してください。</div>`;
+  return P.datasets.map((d,i)=>{
+    const g=t=>{const cols=d.cols.filter(c=>c.t===t);return `<div class="g"><b><span class="tag t-${t}" style="padding:0 6px">${TNAME[t]}</span><span class="muted">${d.rank[t].length?'大事な順':'押した順に順位がつく'}</span></b><div class="chips">${cols.map(c=>{const r=d.rank[t].indexOf(c.n);return `<button class="chip ${r>=0?'on':''}" data-act="rank" data-i="${i}" data-t="${t}" data-n="${esc(c.n)}">${r>=0?`<span class="n">${r+1}</span>`:''}${esc(c.n)}</button>`}).join('')||'<span class="muted">該当する列なし</span>'}</div></div>`};
+    return `<section class="dcard"><header><b style="font-size:16px">${esc(d.name||'（データ名未入力）')}</b><span class="muted">粒度：${esc(d.key||'未入力')}</span></header><div>
+    ${d.cols.length?`<div class="rank3">${g('num')}${g('date')}${g('str')}</div>`:`<p class="muted">列がありません。<a href="#/p/${P.id}/2-1">2-1</a> でデータの中身を貼り付けるか、下に列を追加してください。</p>`}
+    <div class="quick editable-only" style="margin-top:12px"><input type="text" id="colin-${i}" placeholder="列を手で追加（例：継続月数）" style="max-width:240px"><select id="colt-${i}" style="max-width:110px"><option value="num">数値</option><option value="date">日付</option><option value="str">文字列</option></select><button class="btn quiet sm" data-act="col-add" data-i="${i}">追加</button></div>
+    <div class="cols" style="margin-top:14px">${F('実データにはないが欲しい項目',T(`datasets.${i}.derived`,'例：来館回数、継続月数'))}</div>
+    ${F('注意点・詳しい人に聞きたいこと',TA(`datasets.${i}.notes`,'例：【質問】目標データはいつ更新される？',2))}</div></section>`}).join('');
+}
+
+/* =================================================================
+   2-3 業務フロー図
+   ================================================================= */
+function derived(){
+  const s=P.flow.steps.filter(x=>x.name);const o=[];
+  s.forEach(x=>o.push(['流量',`「${x.name}」の件数はどう推移しているか?`]));
+  for(let i=0;i<s.length-1;i++){o.push(['離脱',`「${s[i].name}」から「${s[i+1].name}」への通過率に課題はないか?`]);o.push(['滞留',`「${s[i].name}」から「${s[i+1].name}」までの時間（リードタイム）に課題はないか?`])}
+  if(s.length>2)o.push(['離脱',`「${s[0].name}」から「${s.at(-1).name}」まで、全体の通過率はどうか?`]);
+  return o;
+}
+function rFlow(){
+  const f=P.flow;
+  if(!f.use)return `<div class="panel" style="text-align:center;padding:36px"><p style="margin:0 0 6px;font-weight:700">業務の工程を並べて、数字のつながりを描きますか？</p><p class="muted" style="margin:0 0 18px">問い合わせ→対応→完了、資料請求→訪問→成約のように、流れのある業務で効きます。</p>
+   <div class="editable-only" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="flow-on">業務フロー図を描く</button><a class="btn quiet" href="#/p/${P.id}/3-1">今回は飛ばす</a></div></div>`;
+  const st=f.steps.map((s,i)=>`${i?'<span class="ar">→</span>':''}<div class="st ${s.kind==='状態'?'state':''}"><input class="nm" type="text" data-p="flow.steps.${i}.name" value="${esc(s.name)}" placeholder="工程名" data-re><input type="text" data-p="flow.steps.${i}.actor" value="${esc(s.actor)}" placeholder="担当"><select data-p="flow.steps.${i}.kind" data-re><option ${s.kind==='行為'?'selected':''}>行為</option><option ${s.kind==='状態'?'selected':''}>状態</option></select>
+   <div class="ops editable-only"><button data-act="flow-mv" data-i="${i}" data-d="-1" aria-label="左へ">◀</button><button data-act="flow-del" data-i="${i}" aria-label="削除">削除</button><button data-act="flow-mv" data-i="${i}" data-d="1" aria-label="右へ">▶</button></div></div>`).join('');
+  const n=f.steps.filter(s=>s.name).length,have=new Set(P.bqs.map(b=>b.text)),der=derived();
+  return `<div class="panel"><h3>工程<span class="seg">${[['goal','ゴール型'],['ticket','循環型']].map(([k,l])=>`<button class="${f.type===k?'on':''}" data-act="set" data-p="flow.type" data-v="${k}">${l}</button>`).join('')}</span><span class="muted r">${n}工程${n&&(n<5||n>8)?'（目安は5〜8）':''}</span></h3>
+  <div class="flow">${st}<button class="add editable-only" data-act="flow-add">＋ 工程</button></div>
+  <p class="muted" style="margin:0">実線は行為（〜した）、点線は状態（〜中）。${f.type==='ticket'?'循環型は、入口と出口が決まっていて途中で抜けない流れです。':'ゴール型は、最後のゴールに向かう途中で抜ける人がいる流れです。'}</p></div>
+  <div class="panel"><h3>ここから生まれる問い<span class="muted">流量・離脱・滞留</span></h3>
+  ${der.length?`<div class="derived">${der.map((d,i)=>`<div class="d"><span class="tag gray">${d[0]}</span><span class="tx">${esc(d[1])}</span>${have.has(d[1])?'<span class="tag ok">付箋にした</span>':`<button class="btn line sm editable-only" data-act="flow-bq" data-i="${i}">付箋にする</button>`}</div>`).join('')}</div>`:'<div class="empty">工程を2つ以上入れると表示されます。</div>'}
+  <p class="muted" style="margin:12px 0 0">全部をチャートにすると多すぎます。「なんでダメ?」の問いとしてまとめ、チャートを入れ替える前提で設計します。</p></div>
+  <p class="editable-only"><button class="btn quiet sm" data-act="flow-off">業務フロー図を使わない</button></p>`;
+}
+
+/* =================================================================
+   3-1 シナリオ
+   ================================================================= */
+function rScn(tab){
+  if(tab==='refine')return rRefine();
+  const sel=UI.scn&&P.scenarios.find(s=>s.id===UI.scn)||P.scenarios[0];
+  const list=P.scenarios.length?`<div class="sclist">${P.scenarios.map(s=>`<a href="#" data-act="scn-open" data-id="${s.id}" class="${sel&&sel.id===s.id?'on':''}"><span class="cellno">${esc(s.cell)}</span>${esc(s.topic||'無題のダッシュボード')}</a>`).join('')}<a href="#" class="editable-only" data-act="scn-new">＋ 追加</a></div>`:'';
+  if(!P.scenarios.length||UI.scnNew){
+    const c=UI.cell||'B-2';const n=P.bqs.filter(b=>b.text&&cellOf(b)===c).length;
+    return `${list}<div class="panel"><h3>どのマスのダッシュボードを作りますか？</h3><div class="nineWrap"><div>${nineHTML({act:'scn-cell',sel:c,rec:['B-2','C-1','A-3'],picking:true})}</div>
+    <aside class="tray"><h4>${c}　${WHO_N[c[2]]}×${WHY_S[c[0]]}</h4><p class="muted">このマスの付箋：${n}件</p>
+    <p style="font-size:13px;color:var(--ink2)">${{'B-2':'型があって成功しやすい領域。初回におすすめです。','C-1':'業務システムの足りないところを補う領域。効率化に直結します。','A-3':'経営層向けの分析。当たると効果が大きい領域です。'}[c]||'1マス＝1つのダッシュボードとして考えます。'}</p>
+    <button class="btn editable-only" data-act="scn-create">このマスで作る</button>${P.scenarios.length?' <button class="btn quiet editable-only" data-act="scn-cancel">やめる</button>':''}</aside></div></div>`;
+  }
+  const i=P.scenarios.indexOf(sel),s=sel;
+  const inCell=P.bqs.filter(b=>b.text&&cellOf(b)===s.cell),others=P.bqs.filter(b=>b.text&&cellOf(b)!==s.cell);
+  const used=new Set(s.bqs.map(b=>b.src).filter(Boolean));
+  const main=audOf(s.audMain);
+  return `${list}<div class="panel"><h3><span class="cellno tag gray">${esc(s.cell)}</span>${T(`scenarios.${i}.topic`,'ダッシュボード名（例：退会防止レポート｜店舗マネージャー会議用）','style="flex:1;font-weight:700;font-size:16px" data-re')}${X('scn-del',i)}</h3>
+  <div class="cols">${F('メインの見る人',SL(`scenarios.${i}.audMain`,P.audiences.map(a=>[a.id,`${a.id} ${a.name||''}（${a.sample||'?'}）`]),'選択',true))}${F('サブの見る人',T(`scenarios.${i}.audSub`,'例：店舗マネージャー 6人'))}</div>
+  ${F('見る人の関心ごと',TA(`scenarios.${i}.audDesc`,'例：担当エリアの会員数目標に責任がある。店舗マネージャーの支援に関心がある',2))}
+  <div class="f"><span>シーン<small>候補を押すと追加</small></span>${P.scenes.length?`<div class="chips editable-only" style="margin-bottom:6px">${P.scenes.map((x,k)=>`<button class="chip" data-act="scn-scene" data-i="${i}" data-k="${k}">${esc(x.text)}</button>`).join('')}</div>`:''}${TA(`scenarios.${i}.scene`,'シーン①：店舗マネージャー会議の議題として（毎月第1月曜の午後、1時間）',2)}</div>
+  <div class="f"><span>BQ<small>上から「全体を把握 → 打ち手」の順に</small></span>
+   ${s.bqs.map((b,j)=>`<div class="bqline"><span class="no">BQ#${j+1}${b.ai?'<br><span class="ai-badge" style="margin:0">AI案</span>':''}</span><div>${T(`scenarios.${i}.bqs.${j}.text`,'問い')}
+    <div class="meta"><span class="muted">答えるデータ：</span>${P.datasets.map((d,k)=>`<button class="chip ${b.data.includes(k)?'on':''}" style="padding:1px 9px;font-size:12px" data-act="sbq-data" data-i="${i}" data-j="${j}" data-k="${k}">${esc(d.name||'データ'+(k+1))}</button>`).join('')||'<span class="muted">（データ未登録）</span>'}
+    <label class="toggle"><input type="checkbox" data-p="scenarios.${i}.bqs.${j}.future" ${b.future?'checked':''} data-re>将来構想（今のデータでは無理）</label></div></div>
+    <div class="ops editable-only"><button data-act="sbq-mv" data-i="${i}" data-j="${j}" aria-label="上へ">↑</button><button data-act="sbq-del" data-i="${i}" data-j="${j}" aria-label="削除">×</button></div></div>`).join('')}
+   <div class="editable-only"><div class="muted">このマスの付箋から追加：</div><div class="pickrow">${inCell.map(b=>`<button class="mini-note" data-act="sbq-add" data-i="${i}" data-id="${esc(b.id)}" ${used.has(b.id)?'disabled style="opacity:.4"':''}><b>#${esc(b.id)}</b>${esc(b.text)}</button>`).join('')||'<span class="muted">なし</span>'}</div>
+   ${others.length?`<details class="more"><summary>ほかのマスの付箋から追加</summary><div class="pickrow">${others.map(b=>`<button class="mini-note" data-act="sbq-add" data-i="${i}" data-id="${esc(b.id)}" ${used.has(b.id)?'disabled style="opacity:.4"':''}><b>#${esc(b.id)}</b>${esc(b.text)}</button>`).join('')}</div></details>`:''}
+   <div class="quick"><button class="btn quiet sm" data-act="sbq-new" data-i="${i}">＋ 新しく書く</button>${PROGRESS4.map((t,k)=>`<button class="chip" data-act="sbq-tmpl" data-i="${i}" data-k="${k}">#${k+1} ${t[0]}</button>`).join('')}</div></div></div>
+  <div class="f"><span>打ち手<small>なければ先行指標や中長期の視点</small></span>${main&&main.actions?`<div class="chips editable-only" style="margin-bottom:6px"><button class="chip" data-act="scn-act" data-i="${i}">${esc(main.name)}の打ち手を入れる</button></div>`:''}${TA(`scenarios.${i}.actions`,'短期：休眠会員への声かけを強化する',2)}</div>
+  ${F('備考',TA(`scenarios.${i}.notes`,'後日確認すること、分割の判断など',2))}
+  <p class="muted" style="margin:0">見る人・データの更新頻度・最後の行動のどれかが違うなら、ダッシュボードを分けることを考えます。</p></div>`;
+}
+function rRefine(){
+  if(!P.scenarios.length)return `<div class="empty">先に「シナリオ」でダッシュボードを作ってください。</div>`;
+  let h=P.scenarios.map((s,i)=>{const n=REFINE.filter(c=>s.refine[c[0]]).length;
+    return `<div class="panel"><h3><span class="tag gray">${esc(s.cell)}</span>${esc(s.topic||'無題のダッシュボード')}<span class="muted r">${n}/7</span></h3>
+    ${s.bqs.map((b,j)=>`<div class="bqline"><span class="no">BQ#${j+1}</span><div>${T(`scenarios.${i}.bqs.${j}.text`,'問い')}
+     <div class="cols" style="margin-top:8px">${F('こう答える',T(`scenarios.${i}.bqs.${j}.answer`,'例：30店のうち、黄4店・赤2店'))}${F('だからこうする',T(`scenarios.${i}.bqs.${j}.toAction`,'例：赤の店舗で、休眠会員への声かけを強化する'))}</div></div><span></span></div>`).join('')||'<p class="muted">BQがありません。</p>'}
+    <div class="cl" style="margin-top:10px">${REFINE.map(c=>`<label><input type="checkbox" data-p="scenarios.${i}.refine.${c[0]}" ${s.refine[c[0]]?'checked':''} data-re><span><span class="tag ${c[1]==='工夫'?'fact':'guess'}">${c[1]}</span>　${esc(c[2])}</span></label>`).join('')}</div>
+    <div class="meter"><i style="width:${n/7*100}%"></i></div></div>`}).join('');
+  h+=`<div class="panel"><h3>磨き方の例</h3><div class="tw"><table class="t"><tr><th>やり方</th><th>前</th><th>後</th></tr>
+  <tr><td>期間で絞る</td><td>目標達成できそうか?</td><td>今月の目標は達成できそうか?</td></tr><tr><td>閾値で絞る</td><td>客単価が低い店舗は?</td><td>客単価が1,000円を下回る店舗は?</td></tr><tr><td>分類で絞る</td><td>（条件が複雑になったら）</td><td>客単価が黄・赤信号の店舗は?</td></tr><tr><td>量か質か</td><td>何件の不具合があったか?</td><td>何%の不具合があったか?</td></tr></table></div></div>
+  <div class="panel"><h3>用語集<span class="muted">言葉の意味が人によって違うときに</span></h3>${P.glossary.map((g,i)=>`<div class="srow" style="grid-template-columns:200px 1fr 34px">${T(`glossary.${i}.term`,'用語')}${T(`glossary.${i}.def`,'定義')}${X('gl-del',i)}</div>`).join('')}<button class="btn line sm editable-only" data-act="gl-add">＋ 用語を追加</button></div>`;
+  return h;
+}
+
+/* =================================================================
+   3-2 ラフスケッチ
+   ================================================================= */
+function glyph(t){
+  const S='stroke="currentColor" fill="none" stroke-width="1.6"',A='fill="currentColor"';
+  const g={
+   kpi:`<text x="50" y="27" text-anchor="middle" font-size="20" font-weight="700" ${A}>86%</text><rect x="30" y="32" width="40" height="3" rx="1.5" ${A} opacity=".3"/>`,
+   bar:`<rect x="14" y="20" width="10" height="18" ${A}/><rect x="30" y="10" width="10" height="28" ${A}/><rect x="46" y="16" width="10" height="22" ${A}/><rect x="62" y="6" width="10" height="32" ${A}/><rect x="78" y="22" width="10" height="16" ${A} opacity=".45"/>`,
+   line:`<path d="M8 32 L26 22 L42 26 L60 12 L78 16 L92 6" ${S}/><path d="M8 34 L92 18" ${S} stroke-dasharray="3 3" opacity=".45"/>`,
+   table:`<rect x="10" y="4" width="80" height="34" rx="2" ${S}/><path d="M10 13h80M10 21h80M10 29h80M36 4v34M62 4v34" ${S} opacity=".6"/>`,
+   heat:[0,1,2,3].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${14+c*12.5}" y="${4+r*8.6}" width="11.5" height="7.6" ${A} opacity="${[.15,.35,.6,.9,.25,.5][(r*2+c)%6]}"/>`).join('')).join(''),
+   face:`<circle cx="26" cy="21" r="11" ${A} opacity=".3"/><circle cx="50" cy="21" r="11" ${A} opacity=".6"/><circle cx="74" cy="21" r="11" ${A}/>`,
+   gauge:`<path d="M22 36 A28 28 0 0 1 78 36" ${S} stroke-width="7" opacity=".25"/><path d="M22 36 A28 28 0 0 1 62 13" ${S} stroke-width="7"/>`,
+   donut:`<circle cx="50" cy="21" r="14" ${S} stroke-width="8" opacity=".25"/><path d="M50 7 A14 14 0 1 1 37 26" ${S} stroke-width="8"/>`,
+   funnel:`<rect x="14" y="5" width="72" height="7" ${A}/><rect x="24" y="15" width="52" height="7" ${A} opacity=".75"/><rect x="34" y="25" width="32" height="7" ${A} opacity=".5"/>`,
+   scatter:[[16,30],[26,22],[34,27],[44,16],[52,20],[60,12],[70,14],[80,8],[38,32],[66,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" ${A}/>`).join('')
+  };
+  return `<svg viewBox="0 0 100 42" aria-hidden="true">${g[t]||`<rect x="10" y="6" width="80" height="30" rx="3" ${S} stroke-dasharray="4 3" opacity=".5"/>`}</svg>`;
+}
+const chartName=k=>(CHARTS.find(c=>c[0]===k)||['',''])[1];
+function wireHTML(s){
+  const a=audOf(s.audMain);
+  return `<div class="wire"><div class="ttl">${esc(s.topic||'無題のダッシュボード')}<span>${esc(a?a.name+'向け':'')}${s.roughFilter?'　フィルタ：'+esc(s.roughFilter):''}</span></div>
+  ${s.bqs.map((b,j)=>`<div class="pn ${b.future?'future':''}"><div class="q">BQ#${j+1}　${esc(b.text||'')}</div><div style="color:${b.chart?'var(--blue)':'var(--rule2)'}">${glyph(b.chart)}</div><div class="a">${b.answer?esc(b.answer):b.chart?esc(chartName(b.chart)):'チャート未選択'}${b.future?'（将来構想）':''}</div></div>`).join('')}</div>`;
+}
+function rRough(){
+  if(!P.scenarios.length)return `<div class="empty">先に <a href="#/p/${P.id}/3-1">3-1 シナリオ構想</a> でダッシュボードを作ってください。</div>`;
+  const sel=UI.scn&&P.scenarios.find(s=>s.id===UI.scn)||P.scenarios[0],i=P.scenarios.indexOf(sel),s=sel;
+  const allCols=[...new Set(P.datasets.flatMap(d=>d.cols.map(c=>c.n)))];
+  let h=P.scenarios.length>1?`<div class="sclist">${P.scenarios.map(x=>`<a href="#" data-act="scn-open" data-id="${x.id}" class="${x.id===s.id?'on':''}"><span class="cellno">${esc(x.cell)}</span>${esc(x.topic||'無題')}</a>`).join('')}</div>`:'';
+  h+=wireHTML(s);
+  h+=`<div class="cols">${F('フィルタ・タイトル',T(`scenarios.${i}.roughFilter`,'例：期間（今月）、エリア','data-re'))}${F('レイアウトのメモ',T(`scenarios.${i}.roughNote`,'例：1画面に収める。BQ#1を左上に'))}</div>`;
+  h+=s.bqs.map((b,j)=>`<section class="rbq"><header><b>BQ#${j+1}</b><span>${esc(b.text||'（問い未入力）')}</span>${b.future?'<span class="tag guess">将来構想</span>':''}</header>
+   <div class="chartpick">${CHARTS.map(([k,l])=>`<button class="${b.chart===k?'on':''}" data-act="chart" data-i="${i}" data-j="${j}" data-k="${k}">${glyph(k)}${l}</button>`).join('')}</div>
+   <div class="f"><span>使う項目<small>押すと追加</small></span>${T(`scenarios.${i}.bqs.${j}.items`,'例：退会数 × 退会月 × 店舗名')}${allCols.length?`<div class="chips editable-only" style="margin-top:6px">${allCols.map(c=>`<button class="chip" style="padding:1px 9px;font-size:12px" data-act="item-add" data-i="${i}" data-j="${j}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div>
+   ${F('このチャートで言えること',T(`scenarios.${i}.bqs.${j}.answer`,'例：担当6店のうち黄2店・赤1店','data-re'))}
+   <details class="more"><summary>手描きのラフを添付</summary><input type="file" accept="${'image/'+'*'}" data-img="scenarios.${i}.bqs.${j}.img" class="editable-only">${b.img?`<img class="imgprev" src="${b.img}" alt="手描きラフ"><button class="btn quiet sm editable-only" style="margin-top:6px" data-act="img-clear" data-p="scenarios.${i}.bqs.${j}.img">画像を外す</button>`:''}</details></section>`).join('');
+  const dn=DESIGN.filter((_,k)=>P.designChecks['d'+k]).length;
+  h+=`<div class="panel"><h3>見直す</h3><div class="cl">${ROUGH3.map(c=>`<label><input type="checkbox" data-p="scenarios.${i}.rough.${c[0]}" ${s.rough[c[0]]?'checked':''}><span>${esc(c[1])}</span></label>`).join('')}</div>
+  <details class="more" style="margin-top:8px"><summary>デザインのチェックリスト（${dn}/${DESIGN.length}）　仕上げの段階で</summary><div class="cl">${DESIGN.map((c,k)=>`<label><input type="checkbox" data-p="designChecks.d${k}" ${P.designChecks['d'+k]?'checked':''}><span><span class="tag gray">${c[0]}</span>　${esc(c[1])}</span></label>`).join('')}</div></details></div>`;
+  return h;
+}
+
+/* =================================================================
+   3-3 推敲
+   ================================================================= */
+function rReview(tab){
+  if(tab==='hypo'){
+    return `<div class="panel"><h3>仮説シート<span class="muted">設計の言葉が通じにくい相手とレビューするときに</span></h3>
+    <div class="tw"><table class="t"><tr><th>#</th><th>仮説（依頼者）</th><th>Yesなら次にすること（依頼者）</th><th>魅力</th><th>難しさ</th><th>コメント（推進者）</th><th></th></tr>
+    ${P.hypotheses.map((x,i)=>`<tr><td>${i+1}</td><td>${T(`hypotheses.${i}.text`,'例：入会3か月以内の退会が増えているのでは?')}</td><td>${T(`hypotheses.${i}.next`,'例：入会キャンペーンの対象を見直す')}</td><td style="width:84px">${SL(`hypotheses.${i}.attr`,['高','中','低'],'-')}</td><td style="width:96px">${SL(`hypotheses.${i}.diff`,['高','中','低','不可能'],'-')}</td><td>${T(`hypotheses.${i}.comment`,'')}</td><td>${X('hy-del',i)}</td></tr>`).join('')}</table></div>
+    <button class="btn line sm editable-only" style="margin-top:10px" data-act="hy-add">＋ 仮説を追加</button></div>`;
+  }
+  return REVIEWS.map(([k,nm,req,target,who,order])=>{const v=P.reviews[k];
+   return `<section class="rv"><header><b>${nm}</b><span class="tag ${req==='必須'?'ng':'gray'}">${req}</span><span class="muted">${target}を、${who}と</span>
+   <label class="toggle" style="margin-left:auto;font-size:13px"><input type="checkbox" data-p="reviews.${k}.done" ${v.done?'checked':''} data-re>実施した</label></header><div>
+   <div class="order">${order.map(o=>`<span>${o}</span>`).join('')}</div>
+   <div class="cols">${F('日付',`<input type="date" data-p="reviews.${k}.date" value="${esc(v.date||'')}">`)}${F('参加者',T(`reviews.${k}.members`,'例：高橋さん、小林さん（開発）'))}</div>
+   ${k==='design'?F('最初に伝えること',TA(`reviews.${k}.start`,'位置づけ：月次会議で使う。メインは〇〇さん\n今後の展開：別ページで●●を作る予定',2),'位置づけと今後の展開'):''}
+   ${F('出た意見・決まったこと',TA(`reviews.${k}.notes`,'',3))}${k==='design'?'<div class="editable-only"><button class="btn line sm" data-act="mail-review">レビュー依頼をGmailで送る</button></div>':''}</div></section>`}).join('');
+}
+
+/* =================================================================
+   仕上げ
+   ================================================================= */
+function selfChecks(p){
+  p=p||P;const a=p.audiences,d=p.datasets,s=p.scenarios,r=[];
+  r.push({ok:a.length>=2&&a.every(x=>x.sample),t:'オーディエンスを2人以上あげ、サンプルユーザも書いた',why:a.length<2?`いま${a.length}人です`:'サンプルユーザが空：'+a.filter(x=>!x.sample).map(x=>x.id).join('、'),go:'1-1'});
+  r.push({ok:d.length>0&&d.every(x=>x.sample||x.img),t:'使うデータを並べ、データのイメージも付けた',why:d.length?'イメージがない：'+d.filter(x=>!(x.sample||x.img)).map(x=>x.name||'?').join('、'):'データがありません',go:'2-1'});
+  r.push({ok:s.length>0&&s.every(x=>x.scene&&x.actions),t:'シーンがはっきりしていて、打ち手も書いた',why:s.length?'シーンか打ち手が空：'+s.filter(x=>!(x.scene&&x.actions)).map(x=>x.topic||x.cell).join('、'):'シナリオがありません',go:'3-1'});
+  r.push({ok:s.length>0&&s.every(x=>x.bqs.length&&x.bqs.every(b=>b.text&&b.chart)),t:'シナリオのBQが、すべてラフスケッチに載っている',why:s.length?'チャート未選択のBQがある：'+s.filter(x=>!(x.bqs.length&&x.bqs.every(b=>b.text&&b.chart))).map(x=>x.topic||x.cell).join('、'):'シナリオがありません',go:'3-2'});
+  r.push({ok:s.length>0&&s.every(x=>x.bqs.every(b=>b.future||b.data.length)),t:'BQはデータに基づいている（基づかないものは将来構想と明記）',why:'データも将来構想の印もない：'+s.flatMap(x=>x.bqs.map((b,j)=>({x,b,j}))).filter(o=>!(o.b.future||o.b.data.length)).map(o=>`${o.x.topic||o.x.cell} BQ#${o.j+1}`).join('、'),go:'3-1'});
+  return r;
+}
+function rFinish(){
+  const cs=selfChecks();
+  return `<div class="checks noprint">${cs.map(c=>`<div class="c ${c.ok?'':'ng'}"><span class="ic">${c.ok?'✓':'!'}</span><div><div>${esc(c.t)}</div>${c.ok?'':`<div class="why">${esc(c.why)}　<a href="#/p/${P.id}/${c.go}">直しに行く</a></div>`}</div></div>`).join('')}</div>
+  <section class="approve noprint"><div class="grow"><b>${P.approval&&P.approval.at?`承認済み（${P.approval.by==='ai'?'AIの判断':esc(P.approval.name||'人')}・${fmtDate(P.approval.at)}）`:'承認'}</b><div class="muted">${P.aiFinal?`AIの最終判断：${esc(P.aiFinal.verdict)}（${fmtTime(P.aiFinal.at)}）　${esc(P.aiFinal.summary||'')}`:'AIに最終判断を任せるか、承認者が内容を確認して承認します。'}</div></div>
+   <div class="editable-only" style="display:flex;gap:8px;flex-wrap:wrap">${P.approval&&P.approval.at?'<button class="btn quiet sm" data-act="unapprove">承認を取り消す</button>':`<button class="btn ai sm" data-act="ai-final">${AI_IC}AIに最終判断を任せる</button><button class="btn quiet sm" data-act="mail-approve">承認依頼をGmailで送る</button><button class="btn go sm" data-act="approve">承認する</button>`}</div></section>
+  <div class="outs noprint"><button data-act="xlsx"><b>設計シート（Excel）</b><span>9マスの内容を1冊のExcelにまとめます</span></button><button data-act="print"><b>要件定義書（PDF）</b><span>下の文書を印刷します。「PDFに保存」を選んでください</span></button><button data-act="json"><b>引き継ぎ用ファイル</b><span>ほかの端末や人に渡すときに使います</span></button></div>
+  ${docHTML()}`;
+}
+function docHTML(){
+  const e=esc,tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${e(x)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const LV={P:'なにもしていない',Q:'表＋コメント',R:'グラフ＋コメント',S:'システムのレポート'},OG={A:'担当者のPCの中',B:'共有フォルダの複数人の入力',C:'システム出力＋手作業',D:'システム出力のみ'};
+  const d=new Date();
+  let h=`<article class="doc"><h1>要件定義書　${e(P.bg.topic||P.name)}</h1><div class="meta">${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日　依頼者：${e(P.bg.requester||'—')}</div>
+  <h2>0. 背景と目的</h2>${tb(['項目','内容'],[['目的',P.bg.purpose],['背景',P.bg.background],['今のレポート',[LV[P.bg.reportLevel],P.bg.reportFreq,P.bg.reportScore&&'満足度 '+P.bg.reportScore].filter(Boolean).join('／')],['データの出どころ',OG[P.bg.dataOrigin]||''],['メモ',P.bg.memo]])}
+  <h2>1. 要件整理</h2><h3>オーディエンス・職責・打ち手</h3>${tb(['ID','オーディエンス','サンプルユーザ','人数','職責','打ち手','デバイス'],P.audiences.map(a=>[a.id,a.name,a.sample,a.count,a.duties,a.actions,DEVICES.filter(x=>a.dev[x[0]]).map(x=>x[1]).join('、')]))}
+  ${P.scenes.length?`<h3>シーン</h3>${tb(['#','頻度','シーン'],P.scenes.map((s,i)=>[i+1,s.freq,s.text]))}`:''}
+  <h3>BQ候補と9マス表</h3>${tb(['#','BQ','種別','誰の問い','9マス表'],P.bqs.filter(b=>b.text).map(b=>[b.id,b.text,b.type,audName(b.aud),(cellOf(b)?`${cellOf(b)} ${WHO_N[b.who]}×${WHY_S[b.why]}`:'')+(b.discuss?' 要議論':'')]))}
+  <h2>2. データ認識</h2>${tb(['#','データ','更新','粒度','数値','日付','文字列','注意点・質問'],P.datasets.map((x,i)=>[i+1,x.name,x.update,x.key,attrStr(x,'num'),attrStr(x,'date'),attrStr(x,'str'),[x.derived&&'欲しい項目：'+x.derived,x.notes].filter(Boolean).join('\n')]))}`;
+  P.datasets.forEach((x,i)=>{const rows=parseSample(x.sample);if(rows.length||x.img){h+=`<h3>${i+1}. ${e(x.name)} のイメージ</h3>`;if(rows.length)h+=tb(rows[0],rows.slice(1,7));if(x.img)h+=`<img src="${x.img}" alt="">`}});
+  if(P.flow.use&&P.flow.steps.length)h+=`<h3>業務フロー図（${P.flow.type==='goal'?'ゴール型':'循環型'}）</h3><p>${P.flow.steps.map(s=>e(s.name)+(s.actor?`（${e(s.actor)}）`:'')).join(' → ')}</p>`;
+  h+=`<h2>3. 設計</h2>`;
+  P.scenarios.forEach((s,i)=>{const a=audOf(s.audMain);
+   h+=`<h3>${i+1}. ${e(s.topic||'無題のダッシュボード')}（${e(s.cell)}）</h3>${tb(['項目','内容'],[['見る人',`${a?`${a.name}（${a.sample||'?'}）`:''}${s.audSub?'／サブ：'+s.audSub:''}${s.audDesc?'\n'+s.audDesc:''}`],['シーン',s.scene],['BQ',s.bqs.map((b,j)=>`BQ#${j+1}　${b.text}${b.future?'（将来構想）':''}`).join('\n')],['打ち手',s.actions],['備考',s.notes]])}
+   ${wireHTML(s)}${tb(['BQ','チャート','使う項目','言えること'],s.bqs.map((b,j)=>[`BQ#${j+1} ${b.text}`,chartName(b.chart),b.items,b.answer]))}`;
+   s.bqs.forEach((b,j)=>{if(b.img)h+=`<p>BQ#${j+1} 手描きラフ</p><img src="${b.img}" alt="">`})});
+  if(P.glossary.length)h+=`<h3>用語集</h3>${tb(['用語','定義'],P.glossary.map(g=>[g.term,g.def]))}`;
+  h+=`<h2>4. レビュー</h2>${tb(['レビュー','日付','参加者','内容','実施'],REVIEWS.map(([k,nm])=>{const v=P.reviews[k];return [nm,v.date,v.members,[v.start,v.notes].filter(Boolean).join('\n'),v.done?'済':'']}))}
+  <h2>5. 提出前チェック</h2>${tb(['結果','項目'],selfChecks().map(c=>[c.ok?'OK':'要確認',c.t]))}</article>`;
+  return h;
+}
+
+/* =================================================================
+   リリース後
+   ================================================================= */
+function rOps(){
+  return `<div class="panel"><h3>変更依頼<span class="muted">誰が欲しいのか、価値はあるのかを確かめてから</span></h3>
+  <div class="tw"><table class="t"><tr><th>受付日</th><th>依頼</th><th>依頼者</th><th>誰が欲しい？</th><th>価値は？</th><th>どうする</th><th></th></tr>
+  ${P.changes.map((c,i)=>`<tr><td style="width:140px"><input type="date" data-p="changes.${i}.date" value="${esc(c.date||'')}"></td><td>${T(`changes.${i}.req`,'例：店舗別の入会数ランキングがほしい')}</td><td style="width:120px">${T(`changes.${i}.from`,'')}</td><td>${T(`changes.${i}.who`,'オーディエンスの確認')}</td><td>${T(`changes.${i}.value`,'打ち手につながるか')}</td><td style="width:190px">${SL(`changes.${i}.policy`,POLICY.map(p=>[p[0],p[0]+' '+p[1]]),'選択')}</td><td>${X('ch-del',i)}</td></tr>`).join('')}</table></div>
+  ${P.changes.length?'':'<div class="empty" style="margin-top:8px">まだありません。</div>'}<button class="btn line sm editable-only" style="margin-top:10px" data-act="ch-add">＋ 依頼を追加</button></div>
+  <div class="panel"><h3>見てもらう機会を増やす</h3>
+  ${F('定期配信',TA('channels.delivery','例：毎月第1月曜 9:00 に会議用の画面をメールで配信',2),'会議の前や月初に送ると、見に行く手間がなくなる')}
+  ${F('アラート',TA('channels.alert','例：退会率が3%を超えた店舗が出たら、エリア統括にメール\n文面：放置するとどうなるか／次にすること',2),'月5回以内くらいの頻度なら有効')}
+  ${F('スマホ',TA('channels.mobile','例：会議前の確認用に、BQ#1・#2だけのスマホ版を作る',2),'1画面にチャート2つ程度。絞り込みを工夫する')}</div>`;
+}
+
+/* =================================================================
+   操作
+   ================================================================= */
+const A={
+  hint:()=>{hintOpen=!hintOpen},
+  set:e=>{set(e.dataset.p,get(e.dataset.p)===e.dataset.v&&e.dataset.p.endsWith('basis')?'':e.dataset.v)},
+  new:async()=>{const p=blank();await Store.save(p);go(`#/p/${p.id}/start`);return false},
+  sample:async()=>{const p=sample();await Store.save(p);go(`#/p/${p.id}`);return false},
+  import:()=>{document.getElementById('jsonIn').click();return false},
+  rename:()=>{const n=prompt('名前',P.name);if(!n)return false;P.name=n},
+  share:()=>{P.shared=!P.shared;toast(P.shared?(IS_GAS?'社内に公開しました':'共有しました')+'（ほかの人は閲覧のみ）':SHARE_L+'を止めました')},
+  dup:async()=>{const p=migrate(JSON.parse(JSON.stringify(P)));p.id=uid();p.name=P.name+'（コピー）';p.owner=ME;p.shared=false;p.created=p.updated=Date.now();await Store.save(p);P=null;go(`#/p/${p.id}`);toast('複製しました');return false},
+  del:async()=>{if(!confirm(`「${P.name}」を削除します。元に戻せません。`))return false;await Store.remove(P.id);P=null;go('#/');return false},
+  'aud-add':e=>{const lv=e.dataset.lv||'';const nm={'3':'経営層','2':'','1':''}[lv]||'';P.audiences.push({id:nextAid(),name:nm,sample:'',count:'',level:lv,duties:'',actions:'',basis:'',dev:{}})},
+  'aud-del':e=>{const a=P.audiences[+e.dataset.i];if((a.name||a.sample)&&!confirm('このオーディエンスを削除しますか？'))return false;P.audiences.splice(+e.dataset.i,1)},
+  'role-ex':e=>{const a=P.audiences[+e.dataset.i],x=ROLE_EX[e.dataset.lv];if((a.duties||a.actions)&&!confirm('いまの記入を例で置き換えますか？'))return false;a.duties=x.duty;a.actions=x.act;if(!a.level)a.level=e.dataset.lv},
+  dev:e=>{const a=P.audiences[+e.dataset.i];a.dev[e.dataset.k]=!a.dev[e.dataset.k]},
+  'scene-add':()=>{P.scenes.push({freq:'',text:''})},
+  'scene-del':e=>{P.scenes.splice(+e.dataset.i,1)},
+  sb:e=>{UI.sb.m=(document.getElementById('sbm')||{}).value||UI.sb.m;UI.sb[e.dataset.k]=e.dataset.v},
+  'sb-add':()=>{const b=UI.sb;b.m=document.getElementById('sbm').value.trim();P.scenes.push({freq:['会議で','決まったタイミングで'].includes(b.w)?'':'都度',text:`${b.m?b.m+'、':''}${b.w}、${b.x}${b.h}見る`});toast('シーンを追加しました')},
+  'bq-add':()=>{const el=document.getElementById('bqin'),v=el.value.trim();if(!v){el.focus();return false}addBq(v,'事実');UI.focusBq=true},
+  'bq-tmpl':e=>{const t=PROGRESS4[+e.dataset.i];if(P.bqs.some(b=>b.text===t[0]))return toast('もう貼ってあります'),false;addBq(t[0],'憶測','B')},
+  'bq-del':e=>{P.bqs.splice(+e.dataset.i,1)},
+  'nine-pick':e=>{UI.pick=UI.pick===e.dataset.id?null:e.dataset.id},
+  'nine-put':e=>{if(!UI.pick)return false;const b=P.bqs.find(x=>x.id===UI.pick);const c=e.dataset.c;b.why=c[0];b.who=c[2];UI.pick=null},
+  'nine-clear':()=>{const b=P.bqs.find(x=>x.id===UI.pick);b.why=b.who='';},
+  'nine-discuss':()=>{const b=P.bqs.find(x=>x.id===UI.pick);b.discuss=!b.discuss},
+  'nine-done':()=>{UI.pick=null},
+  'data-add':()=>{P.datasets.push({name:'',url:'',update:'',key:'',sample:'',cols:[],rank:{num:[],date:[],str:[]},derived:'',notes:''})},
+  'data-del':e=>{if(!confirm('このデータを削除しますか？'))return false;const k=+e.dataset.i;P.datasets.splice(k,1);P.scenarios.forEach(s=>s.bqs.forEach(b=>b.data=b.data.filter(x=>x!==k).map(x=>x>k?x-1:x)))},
+  'col-type':e=>{const d=P.datasets[+e.dataset.i],c=d.cols[+e.dataset.k];const nx={num:'date',date:'str',str:'num'}[c.t];['num','date','str'].forEach(t=>d.rank[t]=d.rank[t].filter(n=>n!==c.n));c.t=nx},
+  'key-add':e=>{const d=P.datasets[+e.dataset.i],c=d.cols[+e.dataset.k];d.key=d.key?d.key+'×'+c.n:c.n},
+  'key-clear':e=>{P.datasets[+e.dataset.i].key=''},
+  rank:e=>{const r=P.datasets[+e.dataset.i].rank[e.dataset.t],n=e.dataset.n,x=r.indexOf(n);x>=0?r.splice(x,1):r.push(n)},
+  'col-add':e=>{const i=+e.dataset.i,n=document.getElementById('colin-'+i).value.trim(),t=document.getElementById('colt-'+i).value;if(!n)return false;const d=P.datasets[i];if(!d.cols.some(c=>c.n===n))d.cols.push({n,t})},
+  'img-clear':e=>{set(e.dataset.p,'')},
+  'flow-on':()=>{P.flow.use=true;if(!P.flow.steps.length)for(let k=0;k<3;k++)P.flow.steps.push({name:'',actor:'',kind:'行為'})},
+  'flow-off':()=>{P.flow.use=false},
+  'flow-add':()=>{P.flow.steps.push({name:'',actor:'',kind:'行為'})},
+  'flow-del':e=>{P.flow.steps.splice(+e.dataset.i,1)},
+  'flow-mv':e=>{const a=P.flow.steps,i=+e.dataset.i,j=i+ +e.dataset.d;if(j<0||j>=a.length)return false;[a[i],a[j]]=[a[j],a[i]]},
+  'flow-bq':e=>{addBq(derived()[+e.dataset.i][1],'憶測');toast('付箋にしました（1-3で9マス表に置けます）')},
+  'scn-open':e=>{UI.scn=e.dataset.id;UI.scnNew=false},
+  'scn-new':()=>{UI.scnNew=true},
+  'scn-cancel':()=>{UI.scnNew=false},
+  'scn-cell':e=>{UI.cell=e.dataset.c},
+  'scn-create':()=>{const c=UI.cell||'B-2';const inC=P.bqs.filter(b=>b.text&&cellOf(b)===c);const aud=(inC.find(b=>b.aud)||{}).aud||'';const a=audOf(aud);
+    const s={id:uid(),cell:c,topic:'',audMain:aud,audSub:'',audDesc:'',scene:'',bqs:inC.map(b=>({src:b.id,text:b.text,future:false,data:[]})),actions:a?a.actions:'',notes:'',refine:{},rough:{}};
+    P.scenarios.push(s);UI.scn=s.id;UI.scnNew=false;toast(inC.length?`このマスの付箋${inC.length}枚をBQに入れました`:'作成しました')},
+  'scn-del':e=>{if(!confirm('このダッシュボードを削除しますか？（ラフも消えます）'))return false;P.scenarios.splice(+e.dataset.i,1);UI.scn=null},
+  'scn-scene':e=>{const s=P.scenarios[+e.dataset.i],t=P.scenes[+e.dataset.k].text;s.scene=(s.scene?s.scene+'\n':'')+t},
+  'scn-act':e=>{const s=P.scenarios[+e.dataset.i],a=audOf(s.audMain);s.actions=(s.actions?s.actions+'\n':'')+a.actions},
+  'sbq-add':e=>{const b=P.bqs.find(x=>x.id===e.dataset.id);P.scenarios[+e.dataset.i].bqs.push({src:b.id,text:b.text,future:false,data:[]})},
+  'sbq-new':e=>{P.scenarios[+e.dataset.i].bqs.push({src:'',text:'',future:false,data:[]})},
+  'sbq-tmpl':e=>{P.scenarios[+e.dataset.i].bqs.push({src:'',text:PROGRESS4[+e.dataset.k][0],future:false,data:[]})},
+  'sbq-del':e=>{P.scenarios[+e.dataset.i].bqs.splice(+e.dataset.j,1)},
+  'sbq-mv':e=>{const a=P.scenarios[+e.dataset.i].bqs,j=+e.dataset.j;if(j<1)return false;[a[j-1],a[j]]=[a[j],a[j-1]]},
+  'sbq-data':e=>{const b=P.scenarios[+e.dataset.i].bqs[+e.dataset.j],k=+e.dataset.k,x=b.data.indexOf(k);x>=0?b.data.splice(x,1):b.data.push(k)},
+  'gl-add':()=>{P.glossary.push({term:'',def:''})},'gl-del':e=>{P.glossary.splice(+e.dataset.i,1)},
+  chart:e=>{const b=P.scenarios[+e.dataset.i].bqs[+e.dataset.j];b.chart=b.chart===e.dataset.k?'':e.dataset.k},
+  'item-add':e=>{const b=P.scenarios[+e.dataset.i].bqs[+e.dataset.j];b.items=b.items?b.items+' × '+e.dataset.v:e.dataset.v},
+  'hy-add':()=>{P.hypotheses.push({})},'hy-del':e=>{P.hypotheses.splice(+e.dataset.i,1)},
+  'ch-add':()=>{P.changes.push({date:new Date().toISOString().slice(0,10)})},'ch-del':e=>{P.changes.splice(+e.dataset.i,1)},
+  xlsx:()=>{exportXlsx();return false},
+  print:()=>{window.print();return false},
+  json:()=>{dl(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}),`要件定義_${fsafe(P.name)}_${ymd()}.json`);return false}
+};
+const READONLY_OK=new Set(['dup','hint','xlsx','print','json','scn-open','nine-pick','nine-done','new','sample','import']);
+Object.assign(A,{
+  open:e=>{go(`#/p/${e.dataset.id}`);return false},
+  'flt-st':e=>{UI.filter.st=e.dataset.v},
+  'flt-who':e=>{UI.filter.who=e.dataset.v},
+  clear:()=>{const k=route.step;P.clear[k]={at:Date.now(),by:'human',name:ME||''};save();toast('クリアしました');const i=ORDER.indexOf(k);const nx=ORDER[i+1];
+    if(k==='finish'||!nx){go(`#/p/${P.id}`)}else go(`#/p/${P.id}/${nx}`);return false},
+  unclear:()=>{delete P.clear[route.step];if(route.step==='finish')P.approval=null},
+  'clear-ai':()=>{const j=UI.lastJudge;if(j)P.clear[j.k]={at:Date.now(),by:'ai',note:L(j.r.reasons)[0]||''};UI.modal=null;toast('AIの判断でクリアしました')},
+  approve:()=>{P.approval={at:Date.now(),by:'human',name:ME||'承認者'};toast('承認しました')},
+  unapprove:()=>{P.approval=null},
+  'ai-settings':()=>{openAiSettings();return false},
+  'fb-login':()=>{fbLogin().catch(e=>toast('ログインできませんでした：'+(e.code||e.message)));return false},
+  'fb-logout':()=>{fbLogout();return false},
+  'ai-save':async()=>{const key=(document.getElementById('aikey')||{}).value||'',model=((document.getElementById('aimodel')||{}).value||'').trim()||AI_DEFAULT_MODEL;
+    try{if(IS_GAS){AICFG=await gas('apiSetAiConfig',key.trim(),model)}else if(IS_FB){await fbSaveAi(key.trim(),model);AICFG={hasKey:!!FB.ai.aiKey,model,admin:true}}else{const c=JSON.parse(localStorage.getItem(LS_AI)||'{}');if(key.trim())c.key=key.trim();c.model=model;localStorage.setItem(LS_AI,JSON.stringify(c));AICFG={hasKey:!!c.key,model,admin:true}}
+      UI.modal=null;toast(AICFG.hasKey?'AIの設定を保存しました':'APIキーが未設定です')}catch(err){toast('保存できませんでした：'+(err.message||err))}},
+  'ai-open':()=>{openAiPanel();return false},
+  'ai-draft':()=>{runDraft();return false},
+  'ai-apply':()=>{const pd=UI.pending;if(!pd)return;UI.undo={id:P.id,data:JSON.stringify(P)};const n=applyDraft(pd.dk,pd.r);logAi(route.step||pd.dk,'下書き',pd.r.summary||`${n}か所反映`);UI.pending=null;UI.modal=null;toast(n?`${n}か所に反映しました`:'反映できる空欄はありませんでした')},
+  'ai-judge':()=>{if(!needAi())return false;runJudge();return false},
+  'ai-final':()=>{if(!needAi())return false;runFinal();return false},
+  'ai-auto':()=>{runAuto();return false},
+  'ai-auto-enable':()=>{P.settings.aiClear=true;save();runAuto();return false},
+  'ai-undo':()=>{if(!UI.undo||UI.undo.id!==P.id)return;P=migrate(JSON.parse(UI.undo.data));UI.undo=null;UI.modal=null;toast('AIの変更を元に戻しました')},
+  'ai-ask':async()=>{const q=(document.getElementById('aiq')||{}).value||'';if(!q.trim())return false;busy('相談しています');
+    try{const r=await aiAsk(q);openModal({title:`${AI_IC}AIの回答`,wide:true,html:`<p class="qq">${esc(q)}</p><div style="white-space:pre-wrap">${esc(r.answer||'')}</div>${ulist(r.suggestions)}`,foot:'<button class="btn quiet" data-act="ai-open">続けて相談する</button><button class="btn" data-act="modal-close">閉じる</button>'})}catch(e){aiErr(e)}return false},
+  'modal-close':()=>{UI.modal=null},
+  'modal-bg':()=>{UI.modal=null},
+  'mail-review':()=>{mailDialog('review');return false},
+  'mail-approve':()=>{mailDialog('approve');return false},
+  'mail-final':()=>{mailDialog('final');return false},
+  'mail-open':e=>{const v=mailValues(e.dataset.kind);window.open(`https:\/\/mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(v.to)}&su=${encodeURIComponent(v.su)}&body=${encodeURIComponent(v.body)}`,'_blank');UI.modal=null},
+  'mail-send':async e=>{const v=mailValues(e.dataset.kind);if(!v.to){toast('宛先を入れてください');return false}
+    if(!confirm(`次の宛先にメールを送信します。\n\n${v.to}\n\n件名：${v.su}`))return false;
+    try{await gas('apiMail',v.to,v.su,v.body);UI.modal=null;logAi(route.step||'finish','メール送信',`${v.su} → ${v.to}`);toast('送信しました')}catch(err){toast('送信できませんでした：'+(err.message||err))}}
+});
+A['sb-toggle']=()=>{UI.sbOpen=!UI.sbOpen};
+['sb-toggle','open','flt-st','flt-who','ai-settings','modal-close','modal-bg'].forEach(k=>READONLY_OK.add(k));
+function addBq(text,type,why){const b={id:String(++P.bqSeq),type,text,aud:'',who:'',why:why||'',discuss:false};
+  if(P.audiences.length===1)b.aud=P.audiences[0].id;
+  const last=P.bqs.at(-1);if(last&&last.aud)b.aud=last.aud;
+  const a=audOf(b.aud);if(a&&a.level&&why)b.who=a.level;P.bqs.push(b)}
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const f=A[el.dataset.act];if(!f)return;
+  if(el.dataset.act==='modal-bg'&&e.target!==el)return;
+  e.preventDefault();
+  if(RO&&!READONLY_OK.has(el.dataset.act))return;
+  const r=await f(el);
+  if(r!==false&&P){save()}
+  if(r!==false)rerender();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='bqin'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A['bq-add']();save();rerender()}
+  if(e.key==='Enter'&&e.target.classList&&(e.target.classList.contains('cell')||e.target.tagName==='TR')){e.target.click()}
+  if(e.key==='Escape'&&UI.modal){UI.modal=null;rerender()}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='q'){UI.filter.q=el.value;softRerender();return}
+  if(!el.dataset||!el.dataset.p||el.type==='checkbox'||el.tagName==='SELECT')return;
+  set(el.dataset.p,el.value);
+  if(el.dataset.re!==undefined)softRerender();
+  if(/^datasets\.\d+\.sample$/.test(el.dataset.p)){const i=+el.dataset.p.split('.')[1];const d=P.datasets[i];const old=Object.fromEntries(d.cols.map(c=>[c.n,c.t]));d.cols=detectCols(el.value).map(c=>({n:c.n,t:old[c.n]||c.t}));const ns=new Set(d.cols.map(c=>c.n));['num','date','str'].forEach(t=>d.rank[t]=d.rank[t].filter(n=>ns.has(n)));softRerender()}
+  save();
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='jsonIn'){importJson(el.files[0]);el.value='';return}
+  if(el.dataset&&el.dataset.actChange==='status'){P.statusManual=el.value;save();rerender();return}
+  if(el.dataset&&el.dataset.img){readImg(el.files[0],el.dataset.img);return}
+  if(!el.dataset||!el.dataset.p)return;
+  set(el.dataset.p,el.type==='checkbox'?el.checked:el.value);save();
+  if(el.type==='checkbox'||el.tagName==='SELECT')rerender();
+});
+let COMPOSING=false;
+document.addEventListener('compositionstart',()=>{COMPOSING=true});
+document.addEventListener('compositionend',()=>{COMPOSING=false;if(UI.pendingRe)softRerender()});
+function softRerender(){UI.pendingRe=true;clearTimeout(UI.rt);UI.rt=setTimeout(()=>{if(COMPOSING)return;UI.pendingRe=false;rerender()},700)}
+function rerender(){
+  const a=document.activeElement,id=a&&a.dataset&&a.dataset.p,pos=a&&a.selectionStart,y=window.scrollY;
+  render();window.scrollTo(0,y);
+  if(UI.focusBq){UI.focusBq=false;const b=document.getElementById('bqin');if(b)b.focus();return}
+  if(id){const n=document.querySelector(`[data-p="${id}"]`);if(n&&n.tagName!=='SELECT'&&n.type!=='checkbox'){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
+}
+function readImg(file,path){
+  if(!file)return;const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{const m=1200;let w=im.width,h=im.height;if(w>m||h>m){const r=Math.min(m/w,m/h);w=Math.round(w*r);h=Math.round(h*r)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);set(path,c.toDataURL('image/jpeg',.75));save();rerender()};im.src=fr.result};
+  fr.readAsDataURL(file);
+}
+function importJson(file){if(!file)return;const fr=new FileReader();fr.onload=async()=>{try{const p=JSON.parse(fr.result);if(!Array.isArray(p.audiences))throw 0;p.id=uid();p.owner=ME;p.shared=false;p.name=p.name||'読み込んだ要件定義';migrate(p);await Store.save(p);go(`#/p/${p.id}`);toast('読み込みました')}catch(_){alert('このファイルは読み込めません。このアプリ（または前のBA要件定義ナビ）で書き出したファイルを選んでください。')}};fr.readAsText(file)}
+const ymd=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+const fsafe=s=>(String(s||'').replace(/[^\p{L}\p{N}\s._-]/gu,' ').trim().replace(/\s+/g,'_').slice(0,40))||'要件定義';
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* =================================================================
+   AIエージェント（Gemini）
+   ================================================================= */
+const AI_IC='<svg class="aiic" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.4 3.6L13 6.5l-3.6 1.4L8 11.5 6.6 7.9 3 6.5l3.6-1.4z" fill="currentColor"/><path d="M12.5 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor"/></svg>';
+const AI_DEFAULT_MODEL='gemini-3.7-flash';
+const LS_AI='req-superformat:ai';
+let AICFG={hasKey:false,model:AI_DEFAULT_MODEL,admin:true};
+async function loadAiCfg(){
+  if(IS_GAS){try{AICFG=await gas('apiAiConfig')}catch(e){}}
+  else if(IS_FB){await fbLoadAi();AICFG={hasKey:!!FB.ai.aiKey,model:FB.ai.aiModel||AI_DEFAULT_MODEL,admin:true}}
+  else{try{const c=JSON.parse(localStorage.getItem(LS_AI))||{};AICFG={hasKey:!!c.key,model:c.model||AI_DEFAULT_MODEL,admin:true}}catch(e){}}
+}
+async function aiCall(sys,user){
+  if(IS_GAS)return gas('apiAi',sys,user);
+  const c=IS_FB?{key:FB.ai.aiKey,model:FB.ai.aiModel}:JSON.parse(localStorage.getItem(LS_AI)||'{}');
+  if(!c.key)throw new Error('AIのAPIキーが設定されていません（右上の「AI設定」）');
+  const call=async model=>{
+    const r=await fetch(`https:\/\/generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{responseMimeType:'application/json',temperature:.4}})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.status=r.status;throw e}
+    return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
+  };
+  const models=[...new Set([c.model||AI_DEFAULT_MODEL,'gemini-3.5-flash','gemini-flash-latest'])];let last;
+  for(const m of models){for(let k=0;k<3;k++){try{return await call(m)}catch(e){last=e;if(e.status===404)break;if(![429,500,503].includes(e.status))throw e;await new Promise(r=>setTimeout(r,2000*(k+1)))}}}
+  throw last;
+}
+function parseAiJson(t){
+  t=String(t||'').trim().replace(/^```(?:json)?[\s]{0,}/i,'').replace(/```\s*$/,'');
+  try{return JSON.parse(t)}catch(e){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error('AIの返答を読み取れませんでした')}
+}
+
+const AI_SYS=`あなたは3×3メソッド（3段階×3ステップで進める要件定義の手順）に精通した、BIダッシュボードの要件定義を支援するビジネスアナリストです。
+必ず日本語で、指定されたJSONだけを返します。前置きや説明文、コードブロックは付けません。
+
+# 3×3メソッド
+1. 要件整理：1-1 オーディエンス（BQを問う主体。役職と実在のサンプルユーザ。2人以上。周辺関係者も）／1-2 職責（責任）と打ち手（とれる行動。短期・中長期）／1-3 シーン（いつ×何を×どうやって）とBQ（ビジネス上の問い）、9マス表分類
+2. データ認識：2-1 粒度（1行を特定する列の組み合わせ）・属性（数値・日付・文字列。ID/コード/番号は文字列）／2-2 項目評価（数値：主要で変動する値が優先、内訳・差額・マスタの固定値は低い。日付：人が入力した日付が優先。文字列：種別系・状態系、責任単位・アクション単位が優先）／2-3 業務フロー図（任意。工程5〜8。流量・離脱・滞留）
+3. 設計：3-1 シナリオ構想（9マス表の1マス＝1ダッシュボード。オーディエンス・シーン・BQ・打ち手。BQは概要把握→打ち手の順。見る人・更新頻度・最終アクションが違えば分割。データがないBQは将来構想）／3-2 ラフスケッチ（BQごとにシンプルなチャート）／3-3 推敲（シナリオ・設計・実装レビュー）
+
+# 9マス表
+WHO：1=一般層、2=管理職層、3=経営層（BQの主要オーディエンスの職位）
+WHY：A=アドホック分析（結果を見たことがない・一度見れば満足・打ち手まで時間が長い）、B=定常レポート目標あり（進捗目標に関係・組織で共通認識）、C=定常レポート目標なし（結果後の手順が決まっている業務運用）。迷えばA。判断できなければ discuss=true。
+進捗確認の基本の問い：目標に届きそうか?／どこが遅れている?／なぜ遅れている?／手は打てている?
+
+# BQの磨き込み
+期間・閾値・分類で絞る／段階的に答える（30店のうち黄4・赤2）／量（件数）か質（率）か／フローの分岐から考える／将来像からも考える／答えの粒度を確かめる／答えが打ち手につながる
+
+# チャートのキー
+kpi=数値, bar=棒, line=線, table=表, heat=ヒートマップ, face=信号機, gauge=ゲージ, donut=円, funnel=ファネル, scatter=散布図
+
+# 守ること
+- 入力に書かれていない事実を作らない。推測で補う場合は控えめにし、BQの種別は「憶測」にする。
+- 人に確認すべきことは questions に入れる。
+- 既存の内容と重複する提案はしない。`;
+
+function aiContext(){
+  const p=JSON.parse(JSON.stringify(P));
+  p.datasets.forEach((d,i)=>{d.index=i;delete d.img;d.sample=parseSample(d.sample).slice(0,6).map(r=>r.join('\t')).join('\n')});
+  p.scenarios.forEach((s,i)=>{s.index=i;s.bqs.forEach((b,j)=>{b.j=j;delete b.img})});
+  ['aiLog','settings','owner','shared','created','updated','id','v','clear','approval'].forEach(k=>delete p[k]);
+  return JSON.stringify(p);
+}
+const DRAFT={
+ 'start':{desc:'背景から、テーマと目的を一文で整える。',schema:'{"summary":"","bg":{"topic":"","purpose":""},"questions":[""]}'},
+ '1-1':{desc:'背景と既存のオーディエンスから、足りないオーディエンス（周辺関係者を含む）を提案する。既存と同じ役職は出さない。',schema:'{"summary":"","audiences":[{"name":"","sample":"?","count":"","level":"1|2|3"}],"questions":[""]}'},
+ '1-2':{desc:'職責・打ち手が空のオーディエンスについて、職位と背景から職責・打ち手・よく使うデバイスを提案する。',schema:'{"summary":"","audiences":[{"id":"","duties":"1. …\\n2. …","actions":"短期：…\\n中長期：…","dev":["pc","mobile","tablet","display","email","chat"]}],"questions":[""]}'},
+ '1-3':{desc:'シーン候補（なければ）と、不足しているBQ候補を提案し、BQには9マス表の位置も付ける。既存の未配置BQ（who/whyが空）にも位置を提案する。',schema:'{"summary":"","scenes":[{"freq":"週次|月次|日次|都度","text":""}],"bqs":[{"text":"","aud":"オーディエンスID","who":"1|2|3","why":"A|B|C","discuss":false}],"placements":[{"id":"既存BQのid","who":"1|2|3","why":"A|B|C","discuss":false,"reason":""}],"questions":[""]}'},
+ '2-1':{desc:'各データのサンプルから、粒度（キー）と注意点を提案する。データの中身は作らない。',schema:'{"summary":"","datasets":[{"index":0,"key":"列A×列B","notes":""}],"questions":[""]}'},
+ '2-2':{desc:'各データの列（cols）から、属性ごとに優先度の高い順に並べる。列名はcolsにあるものだけ使う。実在しないが欲しい項目も提案する。',schema:'{"summary":"","datasets":[{"index":0,"rank":{"num":[],"date":[],"str":[]},"derived":"","notes":""}],"questions":[""]}'},
+ '2-3':{desc:'この案件で業務フロー図が有効か判断し、有効なら工程を5〜8個提案する。',schema:'{"summary":"","use":true,"type":"goal|ticket","steps":[{"name":"","actor":"","kind":"行為|状態"}],"questions":[""]}'},
+ '3-1':{desc:'9マス表の配置から、最初に作るべきダッシュボードのシナリオを組み立てる（既存シナリオがあれば、その空欄と根拠データの紐付けを埋める）。data は datasets の index の配列。',schema:'{"summary":"","scenarios":[{"index":null,"cell":"B-2","topic":"","audMain":"A","audSub":"","audDesc":"","scene":"","bqs":[{"src":"元のBQのidまたは空","text":"","future":false,"data":[0]}],"actions":"","notes":""}],"questions":[""]}'},
+ 'refine':{desc:'各シナリオのBQを磨き込む。text は磨き込んだ問い、answer は想定する答え、toAction は打ち手へのつながり。満たしたチェック項目のキー（k1〜k5, c6, c7）も返す。',schema:'{"summary":"","scenarios":[{"index":0,"bqs":[{"j":0,"text":"","answer":"","toAction":""}],"refine":["k1"]}],"questions":[""]}'},
+ '3-2':{desc:'各シナリオのBQごとに、最適なチャートと使う項目、そのチャートで言えることを提案する。項目はデータの列名を使う。',schema:'{"summary":"","scenarios":[{"index":0,"roughFilter":"","bqs":[{"j":0,"chart":"kpi|bar|line|table|heat|face|gauge|donut|funnel|scatter","items":"","answer":""}]}],"questions":[""]}'},
+ '3-3':{desc:'設計レビューの冒頭で伝える「位置づけ」と「今後の展開」の文案と、レビューで確認すべき点を作る。',schema:'{"summary":"","start":"位置づけ：…\\n今後の展開：…","checkpoints":[""],"questions":[""]}'},
+ 'ops':{desc:'変更依頼それぞれについて、誰が欲しいのか・価値があるかを考え、方針（A=今のダッシュボードに追加, B=別のダッシュボード, C=対応しない, D=その他）を提案する。',schema:'{"summary":"","changes":[{"index":0,"who":"","value":"","policy":"A|B|C|D"}],"questions":[""]}'}
+};
+function draftKey(k,tab){return k==='3-1'&&tab==='refine'?'refine':k}
+async function aiDraft(dk){
+  const d=DRAFT[dk];if(!d)throw new Error('このステップは下書きの対象外です');
+  const user=`# 案件データ（JSON）\n${aiContext()}\n\n# 依頼\nステップ「${dk==='refine'?'BQの磨き込み':SK[dk].nm}」の下書きを作ってください。${d.desc}\n\n# 返すJSONの形\n${d.schema}`;
+  return parseAiJson(await aiCall(AI_SYS,user));
+}
+async function aiJudge(k){
+  const s=SK[k];let crit='';try{crit=s.hint.join(' / ')}catch(e){}
+  const user=`# 案件データ（JSON）\n${aiContext()}\n\n# 依頼\nステップ「${s.no} ${s.nm}（${s.q}）」をクリアしてよいか、このアプリの基準で判断してください。基準：${crit}\nアプリの自動チェック結果：${okOf(P,k)?'満たしている':'満たしていない'}。\n入力が足りないのに推測でクリアにはしないこと。任意のステップで使わない判断が妥当なら clear にしてよい。\n\n# 返すJSONの形\n{"verdict":"clear|revise","score":0,"reasons":[""],"fixes":[""]}`;
+  return parseAiJson(await aiCall(AI_SYS,user));
+}
+async function aiFinal(){
+  const cs=selfChecks().map(c=>(c.ok?'OK ':'NG ')+c.t).join('\n');
+  const user=`# 案件データ（JSON）\n${aiContext()}\n\n# 提出前チェック\n${cs}\n\n# 依頼\nこの要件定義を承認してよいか、最終判断してください。オーディエンスが明確か、BQが打ち手につながるか、データの裏付けがあるか、9マス表とシナリオが整合しているか、ラフがBQに答えているかを見ます。\n\n# 返すJSONの形\n{"verdict":"approve|revise","summary":"","strengths":[""],"issues":[""],"nextActions":[""]}`;
+  return parseAiJson(await aiCall(AI_SYS,user));
+}
+async function aiAsk(q){
+  const user=`# 案件データ（JSON）\n${aiContext()}\n\n# いま開いているステップ\n${route.step?SK[route.step].nm:'概要'}\n\n# 質問\n${q}\n\n# 返すJSONの形\n{"answer":"","suggestions":[""]}`;
+  return parseAiJson(await aiCall(AI_SYS,user));
+}
+
+/* 下書きの反映（人の入力は上書きしない。磨き込みの問いだけは置き換える） */
+function applyDraft(dk,r){
+  let n=0;const emptyIs=v=>!v||!String(v).trim();
+  if(dk==='start'){if(r.bg){if(emptyIs(P.bg.topic)&&r.bg.topic){P.bg.topic=r.bg.topic;n++}if(emptyIs(P.bg.purpose)&&r.bg.purpose){P.bg.purpose=r.bg.purpose;n++}}}
+  if(dk==='1-1'){(r.audiences||[]).forEach(a=>{if(!a.name||P.audiences.some(x=>x.name===a.name))return;P.audiences.push({id:nextAid(),name:a.name,sample:a.sample||'?',count:a.count||'',level:String(a.level||''),duties:'',actions:'',basis:'憶測',dev:{},ai:true});n++})}
+  if(dk==='1-2'){(r.audiences||[]).forEach(x=>{const a=audOf(x.id);if(!a)return;if(emptyIs(a.duties)&&x.duties){a.duties=x.duties;n++}if(emptyIs(a.actions)&&x.actions){a.actions=x.actions;n++}if(!Object.values(a.dev).some(Boolean))(x.dev||[]).forEach(k=>a.dev[k]=true);if(!a.basis)a.basis='憶測'})}
+  if(dk==='1-3'){
+    if(!P.scenes.length)(r.scenes||[]).forEach(s=>{if(s.text){P.scenes.push({freq:s.freq||'',text:s.text});n++}});
+    (r.bqs||[]).forEach(b=>{if(!b.text||P.bqs.some(x=>x.text===b.text))return;P.bqs.push({id:String(++P.bqSeq),type:'憶測',text:b.text,aud:audOf(b.aud)?b.aud:'',who:/^[123]$/.test(b.who)?String(b.who):'',why:/^[ABC]$/.test(b.why)?b.why:'',discuss:!!b.discuss,ai:true});n++});
+    (r.placements||[]).forEach(p=>{const b=P.bqs.find(x=>x.id===String(p.id));if(!b||cellOf(b))return;if(/^[123]$/.test(p.who)&&/^[ABC]$/.test(p.why)){b.who=String(p.who);b.why=p.why;b.discuss=!!p.discuss;n++}});
+  }
+  if(dk==='2-1'){(r.datasets||[]).forEach(x=>{const d=P.datasets[x.index];if(!d)return;if(emptyIs(d.key)&&x.key){d.key=x.key;n++}if(x.notes&&!String(d.notes||'').includes(x.notes)){d.notes=(d.notes?d.notes+'\n':'')+x.notes;n++}})}
+  if(dk==='2-2'){(r.datasets||[]).forEach(x=>{const d=P.datasets[x.index];if(!d)return;const names=new Set(d.cols.map(c=>c.n));
+    ['num','date','str'].forEach(t=>{if(!d.rank[t].length&&x.rank&&Array.isArray(x.rank[t])){d.rank[t]=x.rank[t].filter(c=>names.has(c)&&d.cols.find(y=>y.n===c).t===t);n+=d.rank[t].length?1:0}});
+    if(emptyIs(d.derived)&&x.derived){d.derived=x.derived;n++}if(x.notes&&!String(d.notes||'').includes(x.notes)){d.notes=(d.notes?d.notes+'\n':'')+x.notes}})}
+  if(dk==='2-3'){if(r.use===false){P.flow.use=false;n++}else if(!P.flow.steps.filter(s=>s.name).length){P.flow.use=true;P.flow.type=r.type==='ticket'?'ticket':'goal';P.flow.steps=(r.steps||[]).filter(s=>s.name).map(s=>({name:s.name,actor:s.actor||'',kind:s.kind==='状態'?'状態':'行為'}));n+=P.flow.steps.length}}
+  if(dk==='3-1'){(r.scenarios||[]).forEach(x=>{
+    const fixBq=b=>({src:b.src&&bqById(String(b.src))?String(b.src):'',text:b.text||'',future:!!b.future,data:(b.data||[]).filter(k=>P.datasets[k]),ai:true});
+    let s=(x.index!=null&&P.scenarios[x.index])||null;
+    if(!s){if(P.scenarios.some(y=>y.topic&&y.topic===x.topic))return;s={id:uid(),cell:/^[ABC]-[123]$/.test(x.cell)?x.cell:'B-2',topic:'',audMain:'',audSub:'',audDesc:'',scene:'',bqs:[],actions:'',notes:'',refine:{},rough:{},ai:true};P.scenarios.push(s);UI.scn=s.id}
+    ['topic','audSub','audDesc','scene','actions','notes'].forEach(f=>{if(emptyIs(s[f])&&x[f]){s[f]=x[f];n++}});
+    if(!s.audMain&&audOf(x.audMain)){s.audMain=x.audMain;n++}
+    if(!s.bqs.length)(x.bqs||[]).forEach(b=>{s.bqs.push(fixBq(b));n++});
+    else (x.bqs||[]).forEach((b,j)=>{const t=s.bqs[j];if(t&&!t.data.length&&b.data&&b.data.length){t.data=b.data.filter(k=>P.datasets[k]);n++}if(t&&!t.future&&b.future)t.future=true});
+  })}
+  if(dk==='refine'){(r.scenarios||[]).forEach(x=>{const s=P.scenarios[x.index];if(!s)return;(x.bqs||[]).forEach(b=>{const t=s.bqs[b.j];if(!t)return;if(b.text&&b.text!==t.text){t.text=b.text;n++}if(emptyIs(t.answer)&&b.answer){t.answer=b.answer;n++}if(emptyIs(t.toAction)&&b.toAction){t.toAction=b.toAction;n++}});(x.refine||[]).forEach(k=>{if(REFINE.some(c=>c[0]===k))s.refine[k]=true})})}
+  if(dk==='3-2'){(r.scenarios||[]).forEach(x=>{const s=P.scenarios[x.index];if(!s)return;if(emptyIs(s.roughFilter)&&x.roughFilter)s.roughFilter=x.roughFilter;(x.bqs||[]).forEach(b=>{const t=s.bqs[b.j];if(!t)return;if(!t.chart&&CHARTS.some(c=>c[0]===b.chart)){t.chart=b.chart;n++}if(emptyIs(t.items)&&b.items)t.items=b.items;if(emptyIs(t.answer)&&b.answer)t.answer=b.answer})})}
+  if(dk==='3-3'){if(emptyIs(P.reviews.design.start)&&r.start){P.reviews.design.start=r.start;n++}}
+  if(dk==='ops'){(r.changes||[]).forEach(x=>{const c=P.changes[x.index];if(!c)return;['who','value'].forEach(f=>{if(emptyIs(c[f])&&x[f]){c[f]=x[f];n++}});if(!c.policy&&/^[ABCD]$/.test(x.policy)){c.policy=x.policy;n++}})}
+  return n;
+}
+function logAi(step,verdict,summary){P.aiLog=P.aiLog||[];P.aiLog.push({at:Date.now(),step,verdict,summary:String(summary||'').slice(0,120)});if(P.aiLog.length>60)P.aiLog=P.aiLog.slice(-60)}
+const L=a=>(a||[]).filter(Boolean);
+const ulist=a=>L(a).length?`<ul>${L(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+function draftPreview(dk,r){
+  const rows=[];
+  if(r.bg)rows.push(['テーマ・目的',[r.bg.topic,r.bg.purpose].filter(Boolean).join('／')]);
+  if(r.audiences)r.audiences.forEach(a=>rows.push([a.id?`オーディエンス ${a.id}`:'オーディエンス',a.name?`${a.name}（${a.sample||'?'}・${a.count||'?'}）`:`職責：${line1(a.duties)}　打ち手：${line1(a.actions)}`]));
+  if(r.scenes)r.scenes.forEach(s=>rows.push(['シーン',`${s.freq||''} ${s.text}`]));
+  if(r.bqs&&dk==='1-3')r.bqs.forEach(b=>rows.push(['BQ',`${b.text}　${b.why&&b.who?b.why+'-'+b.who:''}`]));
+  if(r.placements)r.placements.forEach(p=>rows.push([`配置 #${p.id}`,`${p.why}-${p.who}${p.reason?'：'+p.reason:''}`]));
+  if(r.datasets)r.datasets.forEach(d=>rows.push([`データ ${(P.datasets[d.index]||{}).name||d.index}`,[d.key&&'粒度：'+d.key,d.rank&&['num','date','str'].map(t=>(d.rank[t]||[]).join('・')).filter(Boolean).join('／'),d.derived,d.notes].filter(Boolean).join('　')]));
+  if(r.steps)rows.push(['業務フロー図',r.use===false?'今回は使わない':r.steps.map(s=>s.name).join(' → ')]);
+  if(r.use===false&&!r.steps)rows.push(['業務フロー図','今回は使わない']);
+  if(r.scenarios)r.scenarios.forEach(s=>{if(dk==='3-1')rows.push([`シナリオ ${s.cell||''}`,`${s.topic||''}　BQ：${(s.bqs||[]).map(b=>b.text).join('／')}`]);else (s.bqs||[]).forEach(b=>rows.push([`${(P.scenarios[s.index]||{}).topic||'シナリオ'} BQ#${b.j+1}`,dk==='3-2'?`${chartName(b.chart)}　${b.items||''}　${b.answer||''}`:`${b.text||''}　→ ${b.answer||''}`]))});
+  if(r.start)rows.push(['最初に伝えること',r.start]);
+  if(r.checkpoints)rows.push(['確認する点',L(r.checkpoints).join('／')]);
+  if(r.changes)r.changes.forEach(c=>rows.push([`変更依頼 ${c.index+1}`,`${c.policy}：${c.value||''}`]));
+  return rows.length?`<table class="t">${rows.map(r=>`<tr><th style="width:150px">${esc(r[0])}</th><td style="white-space:pre-wrap">${esc(r[1])}</td></tr>`).join('')}</table>`:'<p class="muted">提案はありませんでした。</p>';
+}
+
+/* モーダル */
+function modalHTML(){const m=UI.modal;return `<div class="modal" role="dialog" aria-modal="true" data-act="modal-bg"><div class="box ${m.wide?'wide':''}"><h3>${m.title}</h3><div class="mb">${m.html}</div><div class="mf">${m.foot||'<button class="btn quiet" data-act="modal-close">閉じる</button>'}</div></div></div>`}
+function openModal(m){UI.modal=m;rerender()}
+function busy(title,msg){openModal({title,html:`<div class="busy"><span class="spin"></span>${esc(msg||'AIが考えています…')}</div>`,foot:' '})}
+function needAi(){if(AICFG.hasKey)return true;openAiSettings();return false}
+function openAiSettings(){
+  const gasNote=IS_FB?'<p class="muted">キーはあなたのアカウントにだけ保存され、ほかの人には見えません。</p>':IS_GAS?(AICFG.admin?'<p class="muted">キーはこのアプリのスクリプトプロパティに保存され、利用者には表示されません。</p>':'<p class="muted">AIの設定はアプリの管理者だけが変更できます。</p>'):'<p class="muted">キーはこのPCのブラウザだけに保存されます。社内で共有する場合はGAS版を使ってください。</p>';
+  openModal({title:`${AI_IC}AI設定`,html:`<p>AIには Google の Gemini API を使います。Google AI Studio（aistudio.google.com）で発行したAPIキーを貼り付けてください。</p>${gasNote}
+   ${AICFG.admin?`<label class="f"><span>APIキー<small>${AICFG.hasKey?'設定済み（変更する場合のみ入力）':'未設定'}</small></span><input type="password" id="aikey" autocomplete="off" placeholder="AIza…"></label>
+   <label class="f"><span>モデル<small>通常は変更不要</small></span><input type="text" id="aimodel" value="${esc(AICFG.model||AI_DEFAULT_MODEL)}"></label>`:''}
+   <p class="muted">AIの提案は、人の入力を上書きしません（BQの磨き込みを除く）。AIにステップのクリアや承認を任せるかは、案件ごとに「概要とステータス」で選べます。</p>`,
+   foot:`<button class="btn quiet" data-act="modal-close">閉じる</button>${AICFG.admin?'<button class="btn" data-act="ai-save">保存する</button>':''}`});
+}
+function aiErr(e){const busy=/high demand|overloaded|503|429/i.test(String(e&&e.message||e));if(busy){openModal({title:'AIが混雑しています',html:'<p>Gemini側が一時的に混み合っています。自動で数回やり直しましたが応答がありませんでした。少し時間をおいてもう一度試してください。</p>',foot:'<button class="btn" data-act="modal-close">閉じる</button>'});return}openModal({title:'AIを呼び出せませんでした',html:`<p>${esc(e&&e.message||e)}</p><p class="muted">APIキー・モデル名・ネットワーク（generativelanguage.googleapis.com への接続）を確認してください。</p>`,foot:'<button class="btn quiet" data-act="ai-settings">AI設定を開く</button><button class="btn" data-act="modal-close">閉じる</button>'})}
+
+/* ステップのAIパネル */
+function openAiPanel(){
+  if(!needAi())return;
+  const k=route.step,tab=route.tab||(SK[k]&&SK[k].tabs?SK[k].tabs[0][0]:''),dk=k?draftKey(k,tab):'';
+  const canDraft=k&&DRAFT[dk]&&!RO,canJudge=k&&MAIN.includes(k)&&k!=='finish';
+  openModal({title:`${AI_IC}AIアシスタント${k?'　'+esc(SK[k].nm):''}`,html:`<div class="aimenu">
+   ${canDraft?`<button data-act="ai-draft"><b>下書きを作る</b><span>${esc(DRAFT[dk].desc)}</span></button>`:''}
+   ${canJudge?`<button data-act="ai-judge"><b>判断を任せる</b><span>このステップをクリアしてよいか、このアプリの基準で判断します。${P.settings.aiClear?'クリア判定ならそのままクリアします。':'（クリアは人が押します）'}</span></button>`:''}
+   ${k==='finish'?`<button data-act="ai-final"><b>最終判断を任せる</b><span>要件定義全体を承認してよいか判断します。</span></button>`:''}
+   ${!k?`<button data-act="ai-auto"><b>おまかせで進める</b><span>次のステップから順に、下書き→判断→クリアを繰り返します。</span></button>`:''}
+   </div><label class="f" style="margin-top:14px"><span>相談する</span><textarea id="aiq" rows="2" placeholder="例：このBQは定常レポートとアドホックのどちらに置くべき？"></textarea></label>`,
+   foot:'<button class="btn quiet" data-act="modal-close">閉じる</button><button class="btn" data-act="ai-ask">相談する</button>'});
+}
+async function runDraft(){
+  const k=route.step,tab=route.tab||(SK[k].tabs?SK[k].tabs[0][0]:''),dk=draftKey(k,tab);
+  busy('下書きを作っています');
+  try{const r=await aiDraft(dk);UI.pending={dk,r};
+    openModal({title:`${AI_IC}AIの下書き`,wide:true,html:`${r.summary?`<p>${esc(r.summary)}</p>`:''}${draftPreview(dk,r)}${L(r.questions).length?`<div class="qbox"><b>人に確認したいこと</b>${ulist(r.questions)}</div>`:''}<p class="muted">反映しても、すでに入力されている内容は上書きしません${dk==='refine'?'（BQの問いは置き換えます）':''}。反映した項目には「AI案」の印が付きます。</p>`,
+      foot:'<button class="btn quiet" data-act="modal-close">反映しない</button><button class="btn" data-act="ai-apply">反映する</button>'});
+  }catch(e){aiErr(e)}
+}
+async function runJudge(k){
+  k=k||route.step;busy('判断しています');
+  try{const r=await aiJudge(k);const clear=r.verdict==='clear';
+    logAi(k,clear?'クリア':'要修正',L(r.reasons)[0]||'');
+    let did=false;if(clear&&P.settings.aiClear&&!RO){P.clear[k]={at:Date.now(),by:'ai',note:L(r.reasons)[0]||''};did=true}
+    save();
+    openModal({title:`${AI_IC}AIの判断：${clear?'クリアしてよい':'まだ直すところがある'}`,html:`${r.score!=null?`<div class="score"><b>${esc(r.score)}</b><span>/100</span></div>`:''}<b>理由</b>${ulist(r.reasons)}${L(r.fixes).length?`<b>直すとよいところ</b>${ulist(r.fixes)}`:''}
+     ${clear?(did?'<div class="okline">AIの判断で、このステップをクリアしました。</div>':'<p class="muted">「AIの判断でステップをクリアしてよい」がオフのため、クリアは人が押してください。</p>'):''}`,
+     foot:`${clear&&!did&&!RO?'<button class="btn quiet" data-act="clear-ai">AIの判断でクリアする</button>':''}<button class="btn" data-act="modal-close">閉じる</button>`});
+    UI.lastJudge={k,r};
+  }catch(e){aiErr(e)}
+}
+async function runFinal(){
+  busy('最終判断をしています');
+  try{const r=await aiFinal();const ok=r.verdict==='approve';
+    P.aiFinal={at:Date.now(),verdict:ok?'承認推奨':'要修正',summary:r.summary||''};logAi('finish',ok?'承認推奨':'要修正',r.summary);
+    let did=false;if(ok&&P.settings.aiApprove&&!RO){P.approval={at:Date.now(),by:'ai',name:'AI',note:r.summary||''};did=true}
+    save();
+    openModal({title:`${AI_IC}AIの最終判断：${ok?'承認してよい':'修正が必要'}`,wide:true,html:`<p>${esc(r.summary||'')}</p>${L(r.strengths).length?`<b>良い点</b>${ulist(r.strengths)}`:''}${L(r.issues).length?`<b>課題</b>${ulist(r.issues)}`:''}${L(r.nextActions).length?`<b>次にすること</b>${ulist(r.nextActions)}`:''}
+     ${ok?(did?'<div class="okline">AIの判断で「承認済み」にしました。</div>':'<p class="muted">承認は人が「承認する」を押してください（AIに承認を任せる設定はオフです）。</p>'):''}`,
+     foot:`<button class="btn quiet" data-act="mail-final">結果をGmailで送る</button><button class="btn" data-act="modal-close">閉じる</button>`});
+  }catch(e){aiErr(e)}
+}
+async function runAuto(){
+  if(!needAi())return;
+  if(!P.settings.aiClear){openModal({title:'おまかせで進める',html:'<p>おまかせで進めるには、「AIの判断でステップをクリアしてよい」をオンにしてください。</p>',foot:'<button class="btn quiet" data-act="modal-close">閉じる</button><button class="btn" data-act="ai-auto-enable">オンにして進める</button>'});return}
+  UI.undo={id:P.id,data:JSON.stringify(P)};
+  const logs=[];const show=(done)=>openModal({title:`${AI_IC}おまかせで進めています`,wide:true,html:`<div class="autolog">${logs.map(l=>`<div class="${l.c||''}"><b>${esc(l.s)}</b>${esc(l.m)}</div>`).join('')}${done?'':'<div class="busy"><span class="spin"></span>AIが作業中です…</div>'}</div>`,foot:done?'<button class="btn quiet" data-act="ai-undo">すべて元に戻す</button><button class="btn" data-act="modal-close">閉じる</button>':' '});
+  show(false);
+  try{
+    for(const k of MAIN){
+      if(P.clear[k])continue;
+      const s=SK[k],nm=`${s.no==='0'||s.no==='✓'?'':s.no+' '}${s.nm}`;
+      if(k==='2-1'&&!P.datasets.length){logs.push({s:nm,m:'：データの登録は人が行ってください。ここで止めます。',c:'stop'});break}
+      if(k==='3-3'&&!P.reviews.design.done){
+        if(DRAFT['3-3']&&!P.reviews.design.start){const r=await aiDraft('3-3');applyDraft('3-3',r)}
+        P.statusManual='';logs.push({s:nm,m:'：設計レビューは人が行います。レビューで伝える文案を用意して止めます。「推敲」からGmailでレビュー依頼を送れます。',c:'stop'});break}
+      if(k==='finish'){const r=await aiFinal();const ok=r.verdict==='approve';P.aiFinal={at:Date.now(),verdict:ok?'承認推奨':'要修正',summary:r.summary||''};logAi('finish',P.aiFinal.verdict,r.summary);
+        if(ok&&selfChecks().every(c=>c.ok)){P.clear.finish={at:Date.now(),by:'ai',note:r.summary||''};if(P.settings.aiApprove)P.approval={at:Date.now(),by:'ai',name:'AI',note:r.summary||''}}
+        logs.push({s:nm,m:`：${P.aiFinal.verdict}。${r.summary||''}`,c:ok?'ok':'stop'});break}
+      if(!okOf(P,k)&&DRAFT[k]){show(false);const r=await aiDraft(k);const n=applyDraft(k,r);logs.push({s:nm,m:`：下書きを${n}か所反映しました。${L(r.questions).length?'確認したいこと：'+L(r.questions).join('／'):''}`});
+        if(k==='3-1'&&P.scenarios.length){const r2=await aiDraft('refine');applyDraft('refine',r2);logs.push({s:'BQの磨き込み',m:'：問いを磨き込みました。'})}
+        save();show(false)}
+      const j=await aiJudge(k);const clear=j.verdict==='clear';logAi(k,clear?'クリア':'要修正',L(j.reasons)[0]);
+      if(!clear){logs.push({s:nm,m:`：まだクリアできません。${L(j.fixes).join('／')||L(j.reasons).join('／')}`,c:'stop'});break}
+      P.clear[k]={at:Date.now(),by:'ai',note:L(j.reasons)[0]||''};logs.push({s:nm,m:'：クリアしました。',c:'ok'});save();show(false);
+    }
+  }catch(e){const busy=/high demand|overloaded|503|429/i.test(String(e&&e.message||e));logs.push({s:busy?'AIが混雑しています':'エラー',m:busy?'：ここまでの結果は保存済みです。少し時間をおいて「おまかせで進める」を押すと、続きから再開します。':'：'+(e&&e.message||e),c:'stop'})}
+  save();show(true);
+}
+
+/* =================================================================
+   Gmail
+   ================================================================= */
+let APP_URL='';
+function mailBody(kind){
+  const st=statusOf(P),lines=[];
+  lines.push(`要件定義「${P.name}」${kind==='review'?'の設計レビューをお願いします。':kind==='approve'?'の承認をお願いします。':'について、AIの最終判断の結果をお知らせします。'}`,'');
+  lines.push(`テーマ：${P.bg.topic||'—'}`,`目的：${P.bg.purpose||'—'}`,`ステータス：${st}（${clearCount(P)}/${MAIN.length} クリア）`,'');
+  if(kind==='review'&&P.reviews.design.start)lines.push('■ 位置づけと今後の展開',P.reviews.design.start,'');
+  P.scenarios.forEach((s,i)=>{lines.push(`■ ダッシュボード${i+1}：${s.topic||'無題'}（${s.cell}）`);s.bqs.forEach((b,j)=>lines.push(`  BQ#${j+1} ${b.text}${b.chart?'［'+chartName(b.chart)+'］':''}`));lines.push('')});
+  if(kind==='final'&&P.aiFinal)lines.push(`■ AIの判断：${P.aiFinal.verdict}`,P.aiFinal.summary,'');
+  lines.push(APP_URL?`アプリで開く：${APP_URL}#/p/${P.id}`:'※詳細は設計シート（Excel）を添付してください。');
+  return lines.join('\n');
+}
+function mailDialog(kind){
+  const subj={review:`【設計レビューのお願い】${P.name}`,approve:`【承認のお願い】${P.name}`,final:`【AI判断結果】${P.name}`}[kind];
+  const to=kind==='review'?(P.reviews.design.mailTo||''):(P.bg.requesterEmail||'');
+  openModal({title:'Gmailで送る',wide:true,html:`<label class="f"><span>宛先<small>カンマ区切り</small></span><input type="text" id="mto" value="${esc(to)}" placeholder="name@example.com"></label>
+   <label class="f"><span>件名</span><input type="text" id="msub" value="${esc(subj)}"></label><label class="f"><span>本文</span><textarea id="mbody" rows="12">${esc(mailBody(kind))}</textarea></label>
+   <p class="muted">${IS_GAS?'「送信する」はこのアプリからメールを送ります（返信先はあなたのアドレス）。「Gmailで開く」は下書きを開くだけです。':'「Gmailで開く」でGmailの作成画面が開きます。内容を確認して送信してください。'}</p>`,
+   foot:`<button class="btn quiet" data-act="modal-close">やめる</button><button class="btn ${IS_GAS?'quiet':''}" data-act="mail-open" data-kind="${kind}">Gmailで開く</button>${IS_GAS?`<button class="btn" data-act="mail-send" data-kind="${kind}">送信する</button>`:''}`});
+}
+function mailValues(kind){const to=document.getElementById('mto').value.trim(),su=document.getElementById('msub').value,body=document.getElementById('mbody').value;
+  if(kind==='review')P.reviews.design.mailTo=to;else P.bg.requesterEmail=to;return {to,su,body}}
+
+/* =================================================================
+   Excel（設計シート）
+   ================================================================= */
+async function exportXlsx(){
+  if(typeof ExcelJS==='undefined'){toast('Excel出力の部品を読み込んでいます…');await new Promise(r=>{const sc=document.createElement('script');sc.src='https:\/\/cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,15000)})}
+  if(typeof ExcelJS==='undefined'){alert('Excel出力の部品を読み込めませんでした。社内ネットワークから cdnjs.cloudflare.com に接続できるか確認してください。');return}
+  const wb=new ExcelJS.Workbook();wb.creator='要件定義スーパーフォーマット';
+  const th={style:'thin',color:{argb:'FF9AA5B1'}},bd={top:th,left:th,bottom:th,right:th};
+  const HF={type:'pattern',pattern:'solid',fgColor:{argb:'FF17212B'}},LF={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF1F4'}};
+  const hd=c=>{c.fill=HF;c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.border=bd;c.alignment={vertical:'middle',wrapText:true}};
+  const vl=(c,v)=>{c.value=v==null?'':v;c.border=bd;c.alignment={vertical:'top',wrapText:true};c.font={size:10}};
+  const ti=(c,v)=>{c.value=v;c.font={bold:true,size:13}};
+  const imgs=[...P.datasets.map(d=>d.img),...P.scenarios.flatMap(s=>s.bqs.map(b=>b.img))].filter(Boolean),ratio={};
+  await Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>{ratio[src]=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=src})));
+  const addImg=(ws,src,col,row,w)=>{const id=wb.addImage({base64:src,extension:'jpeg'});const H=Math.round(w*(ratio[src]||.6));ws.addImage(id,{tl:{col,row},ext:{width:w,height:H}});return Math.ceil(H/20)+1};
+  const LV={P:'P：なにもしていない',Q:'Q：表＋コメント',R:'R：グラフ＋コメント',S:'S：システムのレポート'},OG={A:'A：担当者のPCの中',B:'B：共有フォルダの複数人の入力',C:'C：システム出力＋手作業',D:'D：システム出力のみ'};
+  let ws=wb.addWorksheet('0. 背景情報');ws.columns=[{width:3},{width:20},{width:90}];ti(ws.getCell('A1'),'背景情報');
+  [['テーマ',P.bg.topic],['依頼者',P.bg.requester],['目的',P.bg.purpose],['背景',P.bg.background],['今のレポート',LV[P.bg.reportLevel]||''],['頻度',P.bg.reportFreq],['満足度',P.bg.reportScore],['データの出どころ',OG[P.bg.dataOrigin]||''],['メモ',P.bg.memo]].forEach((r,i)=>{const c=ws.getCell(3+i,2);vl(c,r[0]);c.fill=LF;c.font={bold:true,size:10};vl(ws.getCell(3+i,3),r[1])});
+  ws=wb.addWorksheet('1.要件整理');ws.columns=[{width:3},{width:6},{width:9},{width:22},{width:16},{width:40},{width:40},{width:9},{width:9},{width:9},{width:9},{width:9},{width:9}];
+  ti(ws.getCell('A1'),'オーディエンス定義');
+  DEVICES.forEach((d,k)=>{const c=ws.getCell(2,8+k);hd(c);c.value=d[1]+'の利用';c.alignment={wrapText:true,horizontal:'center',vertical:'middle'}});ws.getRow(2).height=30;
+  ['ID','人数','オーディエンス','サンプルユーザ','職責','打ち手'].forEach((t,k)=>{const c=ws.getCell(3,2+k);hd(c);c.value=t});ws.mergeCells(3,8,3,13);hd(ws.getCell(3,8));ws.getCell(3,8).value='デバイス';
+  let r=4;P.audiences.forEach(a=>{[a.id,a.count,a.name,a.sample,a.duties,a.actions].forEach((v,k)=>vl(ws.getCell(r,2+k),v));DEVICES.forEach((d,k)=>{const c=ws.getCell(r,8+k);vl(c,a.dev[d[0]]?'有':'無');c.alignment={horizontal:'center',vertical:'top'}});r++});
+  r+=2;ti(ws.getCell(r,1),'シーン候補');r++;['ID','頻度','シーン'].forEach((t,k)=>{const c=ws.getCell(r,2+k);hd(c);c.value=t});ws.mergeCells(r,4,r,7);r++;
+  P.scenes.forEach((s,i)=>{vl(ws.getCell(r,2),i+1);vl(ws.getCell(r,3),s.freq);ws.mergeCells(r,4,r,7);vl(ws.getCell(r,4),s.text);r++});
+  r+=2;ti(ws.getCell(r,1),'BQ候補');const top=r;r++;['ID','種別','BQ','主要オーディエンス','9マス表'].forEach((t,k)=>{const c=ws.getCell(r,2+k);hd(c);c.value=t});r++;
+  P.bqs.filter(b=>b.text).forEach(b=>{[b.id,b.type,b.text,audName(b.aud),(cellOf(b)?`${cellOf(b)}（${WHO_N[b.who]}×${WHY_S[b.why]}）`:'')+(b.discuss?' ※要議論':'')].forEach((v,k)=>vl(ws.getCell(r,2+k),v));r++});
+  let fr=top;ws.getCell(fr,8).value='9マス表';ws.getCell(fr,8).font={bold:true};fr++;hd(ws.getCell(fr,8));ws.getCell(fr,8).value='WHO＼WHY';
+  ['A','B','C'].forEach((y,k)=>{ws.mergeCells(fr,9+k*2,fr,10+k*2);const c=ws.getCell(fr,9+k*2);hd(c);c.value=WHY_S[y];c.alignment={horizontal:'center',wrapText:true}});fr++;
+  ['3','2','1'].forEach(w=>{hd(ws.getCell(fr,8));ws.getCell(fr,8).value=WHO_N[w];['A','B','C'].forEach((y,k)=>{ws.mergeCells(fr,9+k*2,fr,10+k*2);vl(ws.getCell(fr,9+k*2),`[${y}-${w}] `+P.bqs.filter(b=>b.text&&cellOf(b)===y+'-'+w).map(b=>'#'+b.id).join(' '))});ws.getRow(fr).height=42;fr++});
+  ws=wb.addWorksheet('2.データ認識');ws.columns=[{width:4},{width:18},{width:30},{width:8},{width:40},{width:26},{width:20},{width:18},{width:20}];
+  ['#','データ名','格納先URL','更新','データの概要と注意点','キー','数値','日付','文字列'].forEach((t,k)=>{const c=ws.getCell(1,1+k);hd(c);c.value=t});
+  r=2;P.datasets.forEach((d,i)=>{[i+1,d.name,d.url,d.update,[d.notes,d.derived&&'（欲しい項目）'+d.derived].filter(Boolean).join('\n'),d.key,attrStr(d,'num'),attrStr(d,'date'),attrStr(d,'str')].forEach((v,k)=>vl(ws.getCell(r,1+k),v));r++});
+  r=Math.max(r,7)+2;ws.getCell(r,1).value='※システム内に存在しないデータセットについては、必ず以下にイメージを添付願います。（列名とデータ内容のイメージ5行程度）';ws.getCell(r,1).font={size:10,color:{argb:'FFB42318'}};r+=2;
+  P.datasets.forEach((d,i)=>{ws.getCell(r,2).value=`${i+1}.のデータイメージは以下（${d.name||''}）`;ws.getCell(r,2).font={bold:true};r++;
+    parseSample(d.sample).slice(0,8).forEach((row,ri)=>{row.forEach((v,ci)=>{const c=ws.getCell(r,2+ci);if(ri===0)hd(c);else vl(c,'');c.value=v.trim()});r++});
+    if(d.img)r+=addImg(ws,d.img,1,r,520);r+=2});
+  ws=wb.addWorksheet('3.シナリオ構想');ws.columns=[{width:18}].concat(P.scenarios.map(()=>({width:48})));ti(ws.getCell('A1'),'シナリオ構想シート');
+  ['トピック名','オーディエンス','シーン','BQ\n(ビジネスクエッション)','打ち手','備考'].forEach((t,k)=>{const c=ws.getCell(6+k,1);hd(c);c.value=t});
+  P.scenarios.forEach((s,i)=>{const a=audOf(s.audMain);
+    [`${s.topic}（${s.cell}）`,a?`${a.id}：${a.name}\nメインターゲット：(${a.sample||''})\nサブターゲット：(${s.audSub||''})\n-----------\n${s.audDesc||''}`:`サブターゲット：${s.audSub||''}\n${s.audDesc||''}`,s.scene,s.bqs.map((b,j)=>`BQ#${j+1}：${b.text}${b.future?'（将来構想）':''}`).join('\n\n'),s.actions,s.notes].forEach((v,k)=>vl(ws.getCell(6+k,2+i),v))});
+  [24,110,60,150,60,50].forEach((h,k)=>ws.getRow(6+k).height=h);
+  P.scenarios.forEach((s,i)=>{const base=('4.ラフ_'+(s.topic||String.fromCharCode(65+i))).replace(/[\\\/\*?:\[\]]/g,'').slice(0,31);let n=base,k=2;while(wb.getWorksheet(n))n=base.slice(0,28)+'_'+k++;
+    ws=wb.addWorksheet(n);ws.columns=[{width:10},{width:34},{width:14},{width:32},{width:42}];
+    [['トピック名',s.topic],['備考',[s.roughFilter&&'フィルタ・タイトル：'+s.roughFilter,s.roughNote].filter(Boolean).join('\n')]].forEach((x,k)=>{const c=ws.getCell(1+k,1);hd(c);c.value=x[0];ws.mergeCells(1+k,2,1+k,5);vl(ws.getCell(1+k,2),x[1])});
+    r=4;['BQ#','BQ','チャート','使う項目','言えること'].forEach((t,k)=>{const c=ws.getCell(r,1+k);hd(c);c.value=t});r++;
+    s.bqs.forEach((b,j)=>{[`BQ#${j+1}`,b.text+(b.future?'（将来構想）':''),chartName(b.chart),b.items,b.answer].forEach((v,k)=>vl(ws.getCell(r,1+k),v));r++});
+    r++;s.bqs.forEach((b,j)=>{if(b.img){ws.getCell(r,1).value=`BQ#${j+1} ラフ`;ws.getCell(r,1).font={bold:true};r++;r+=addImg(ws,b.img,0,r,560)+1}})});
+  if(P.flow.use&&P.flow.steps.length){ws=wb.addWorksheet('業務フロー図');ws.columns=[{width:5},{width:22},{width:22},{width:8}];ti(ws.getCell('A1'),`業務フロー図（${P.flow.type==='goal'?'ゴール型':'循環型'}）`);
+    ['#','工程','担当','種別'].forEach((t,k)=>{const c=ws.getCell(3,1+k);hd(c);c.value=t});P.flow.steps.forEach((s,i)=>[i+1,s.name,s.actor,s.kind].forEach((v,k)=>vl(ws.getCell(4+i,1+k),v)));ws.getCell(5+P.flow.steps.length,2).value='流れ：'+P.flow.steps.map(s=>s.name).join(' → ')}
+  ws=wb.addWorksheet('レビュー記録');ws.columns=[{width:22},{width:12},{width:30},{width:60},{width:8}];['レビュー','日付','参加者','内容','実施'].forEach((t,k)=>{const c=ws.getCell(1,1+k);hd(c);c.value=t});
+  REVIEWS.forEach(([k,nm],i)=>{const v=P.reviews[k];[nm,v.date,v.members,[v.start,v.notes].filter(Boolean).join('\n---\n'),v.done?'済':''].forEach((x,c)=>vl(ws.getCell(2+i,1+c),x))});
+  if(P.hypotheses.length){ws=wb.addWorksheet('仮説シート');ws.columns=[{width:4},{width:36},{width:30},{width:8},{width:8},{width:40}];['#','仮説','Yes時の次アクション','魅力度','難易度','コメント'].forEach((t,k)=>{const c=ws.getCell(1,1+k);hd(c);c.value=t});P.hypotheses.forEach((h,i)=>[i+1,h.text,h.next,h.attr,h.diff,h.comment].forEach((v,k)=>vl(ws.getCell(2+i,1+k),v)))}
+  if(P.glossary.length){ws=wb.addWorksheet('用語集');ws.columns=[{width:24},{width:70}];['用語','定義'].forEach((t,k)=>{const c=ws.getCell(1,1+k);hd(c);c.value=t});P.glossary.forEach((g,i)=>{vl(ws.getCell(2+i,1),g.term);vl(ws.getCell(2+i,2),g.def)})}
+  ws=wb.addWorksheet('提出前チェック');ws.columns=[{width:10},{width:90}];selfChecks().forEach((c,i)=>{vl(ws.getCell(1+i,1),c.ok?'OK':'要確認');vl(ws.getCell(1+i,2),c.t+(c.ok?'':'\n→ '+c.why))});
+  if(P.changes.length){ws=wb.addWorksheet('変更依頼');ws.columns=[{width:12},{width:36},{width:14},{width:28},{width:28},{width:22}];['受付日','依頼','依頼者','誰が欲しい','価値','方針'].forEach((t,k)=>{const c=ws.getCell(1,1+k);hd(c);c.value=t});P.changes.forEach((c,i)=>[c.date,c.req,c.from,c.who,c.value,(POLICY.find(p=>p[0]===c.policy)||['',''])[1]].forEach((v,k)=>vl(ws.getCell(2+i,1+k),v)))}
+  const buf=await wb.xlsx.writeBuffer();
+  dl(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`設計シート_${fsafe(P.name)}_${ymd()}.xlsx`);toast('設計シートを出力しました');
+}
+
+/* =================================================================
+   記入例（架空のケース）
+   ================================================================= */
+function sample(){
+  const p=blank('記入例：フィットネスクラブ 退会防止レポート');
+  p.bg={topic:'店舗マネージャー会議用の退会防止レポート',requester:'高橋エリア統括（営業部長からの依頼）',purpose:'毎月の店舗マネージャー会議で、退会が増えている店舗とその傾向を早めにつかみ、休眠会員への声かけやプログラムの見直しにつなげる',background:'店舗は約30、エリア統括は5人。今は各店舗が会員数をExcelで報告しており、退会の理由や時期までは追えていない。集計に時間がかかるため、会議では会員数の増減だけを見ている。',reportLevel:'Q',reportFreq:'月次',reportScore:'40',dataOrigin:'C',memo:'すべて架空のケースです'};
+  p.audiences=[
+   {id:'A',name:'エリア統括',sample:'高橋さん',count:'5人',level:'2',duties:'1. 担当エリアの会員数の進み具合を管理する\n2. 店舗マネージャーを支援する',actions:'短期：退会が増えている店舗に、休眠会員への声かけを依頼する\n中長期：人気のないプログラムの入れ替えを提案する',basis:'事実',dev:{pc:1,mobile:1,display:1}},
+   {id:'B',name:'店舗マネージャー',sample:'?',count:'約30人',level:'1',duties:'1. 自店舗の会員を増やし、続けてもらう\n2. スタッフとプログラムを手配して店舗を運営する',actions:'声かけ、レッスン枠の調整、イベントの企画など',basis:'憶測',dev:{pc:1,mobile:1}},
+   {id:'C',name:'営業部長',sample:'中村部長',count:'1人',level:'3',duties:'1. 全店の会員数と売上の進み具合を管理する\n2. 出店・改装の計画',actions:'中長期：改装投資や料金プランの見直し',basis:'憶測',dev:{pc:1,mobile:1,tablet:1}},
+   {id:'D',name:'会員サポート担当',sample:'森さん',count:'3人',level:'1',duties:'1. 退会手続きと理由の聞き取り\n2. 休会・プラン変更の案内',actions:'退会を考えている会員に休会やプラン変更を案内する',basis:'事実',dev:{pc:1}}];
+  p.scenes=[{freq:'月次',text:'毎月第1月曜の午後、1時間の店舗マネージャー会議'},{freq:'月次',text:'営業部長への月次報告'},{freq:'都度',text:'エリア統括の店舗訪問'}];
+  const B=(t,x,w,y,d)=>({id:String(++p.bqSeq),type:t,text:x,aud:'A',who:w,why:y,discuss:!!d});
+  p.bqs=[B('事実','年代別の会員数は?','2','A'),B('事実','入会経路ごとの継続率は?','2','A'),B('事実','曜日・時間帯別の来館数は?','2','A'),B('事実','退会数・退会率は?','2','B'),B('事実','入会3か月以内の退会は増えているか?','2','B',1),B('事実','来館が減っている会員は何人いるか?','2','B'),B('事実','新しいレッスンに人は集まっているか?','2','A'),B('事実','退会理由の内訳は?','2','A',1),B('事実','前年より退会が多い店舗は?','2','B'),B('憶測','今月の会員数目標に届きそうか?','2','B')];
+  p.datasets=[
+   {name:'来館履歴',url:'https:\/\/example.com/data/visits',update:'日次',key:'利用日×時刻×店舗ID×会員ID',sample:'利用日\t時刻\t店舗ID\t店舗名\t会員ID\tプログラム\n2026/01/05\t07:00\tS01\t駅前店\tM0012\tフリー利用\n2026/01/05\t19:00\tS01\t駅前店\tM0388\tヨガ\n2026/01/05\t20:00\tS02\t公園通り店\tM0102\tフリー利用',derived:'月あたりの来館回数、最終来館からの日数',notes:''},
+   {name:'会員マスタ',url:'https:\/\/example.com/data/members',update:'日次',key:'会員ID',sample:'会員ID\t店舗ID\t入会日\t退会日\t年代\t入会経路\tプラン\nM0012\tS01\t2024/04/01\t\t30代\t紹介\tレギュラー\nM0388\tS01\t2025/10/15\t2026/01/31\t20代\tWeb\tナイト',derived:'継続月数、入会3か月以内の退会かどうか',notes:'【質問】退会理由はどこに記録されている?'},
+   {name:'会員数目標',url:'https:\/\/example.com/data/targets',update:'年次',key:'年×月×店舗ID',sample:'店舗ID\t店舗名\t年\t月\t目標会員数\nS01\t駅前店\t2026\t1\t1,250\nS01\t駅前店\t2026\t2\t1,270',derived:'',notes:'【質問】目標は期の途中で見直されるか?'}];
+  p.datasets.forEach(d=>{d.cols=detectCols(d.sample);d.rank={num:[],date:[],str:[]}});
+  p.datasets[0].rank={num:[],date:['利用日','時刻'],str:['店舗名','プログラム']};
+  p.datasets[1].rank={num:[],date:['退会日','入会日'],str:['入会経路','プラン','年代']};
+  p.datasets[2].rank={num:['目標会員数'],date:['年','月'],str:['店舗名']};
+  p.scenarios=[{id:uid(),cell:'B-2',topic:'退会防止レポート｜店舗マネージャー会議用',audMain:'A',audSub:'店舗マネージャー 6人',audDesc:'担当エリアの会員数目標に責任がある。退会が増えた店舗へのテコ入れや、店舗間の情報交換に関心がある',
+   scene:'シーン①：店舗マネージャー会議の議題として（毎月第1月曜の午後、1時間、エリア統括＋店舗マネージャー6名）\nシーン②：会議当日の朝9:00にメールで確認する',
+   bqs:[{src:'10',text:'今月の会員数目標に届きそうか?',future:false,data:[1,2],chart:'gauge',items:'会員数 × 目標会員数 × 月',answer:'今月の達成率は96%。月末までの入会見込みを足すとほぼ届く',toAction:'届かなければ次のBQへ'},
+        {src:'9',text:'前年より退会が多い店舗はあるか?',future:false,data:[1],chart:'face',items:'店舗名 × 退会率 × 前年同月の退会率',answer:'担当6店のうち黄2店・赤1店',toAction:'赤の店舗を会議で取り上げる'},
+        {src:'5',text:'入会3か月以内の退会は増えているか?',future:false,data:[1],chart:'line',items:'入会3か月以内の退会数 × 月',answer:'Web経由の入会で、2か月目の退会が増えている',toAction:'入会後1か月の声かけを強化する'},
+        {src:'6',text:'来館が減っている会員は何人いるか?',future:false,data:[0,1],chart:'table',items:'店舗名 × 最終来館から30日以上の会員数',answer:'駅前店で休眠会員が先月より40人増えた',toAction:'休眠会員に連絡してレッスンを案内する'}],
+   actions:'短期：退会が増えている店舗で、休眠会員への声かけを強化する\n中長期：人気のないプログラムの入れ替えを提案する',notes:'',refine:{k1:1,k2:1,k3:1,c6:1,c7:1},rough:{r1:1,r2:1}}];
+  ['start','1-1','1-2','1-3','2-1','2-2','2-3','3-1'].forEach(k=>p.clear[k]={at:Date.now(),by:'human',name:'記入例'});
+  p.reviews.scenario={done:true,date:'',members:'チームメンバー',notes:'BQ#2は「退会が多い店舗」だと名指しに聞こえるので、会議では「テコ入れ候補の店舗」と呼ぶことにした'};
+  return p;
+}
+
+/* =================================================================
+   起動
+   ================================================================= */
+(async()=>{if(IS_FB){try{await fbInit()}catch(e){renderLogin('Firebaseに接続できませんでした：'+(e.message||e));return}if(!FB.user){renderLogin();return}}try{ME=await Store.me()}catch(e){ME=''}await loadAiCfg();if(IS_GAS){try{APP_URL=await gas('apiUrl')}catch(e){}}onRoute()})();
+</script>
+</body>
+</html>
