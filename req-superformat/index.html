@@ -2,8 +2,17 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>要件定義スーパーフォーマット</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="要件定義SF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -25,7 +34,7 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- app bar ---------- */
-.bar{position:sticky;top:0;z-index:30;background:var(--sheet);border-bottom:1px solid var(--rule);height:56px;display:flex;align-items:center;gap:14px;padding:0 20px}
+.bar{position:sticky;top:0;z-index:30;background:var(--sheet);border-bottom:1px solid var(--rule);height:calc(56px + env(safe-area-inset-top));display:flex;align-items:center;gap:14px;padding:env(safe-area-inset-top) 20px 0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);white-space:nowrap}
 .brand svg{flex:none}
 .crumb{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink2);font-size:14px}
@@ -448,6 +457,7 @@ table.plt .nm{font-weight:700}
 .modal .mb{padding:4px 22px 10px;overflow:auto;font-size:14px}
 .modal .mb ul{margin:4px 0 12px;padding-left:1.2em}
 .modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 16px;border-top:1px solid var(--rule)}
+.modal .mf .btn{white-space:nowrap}
 .busy{display:flex;align-items:center;gap:12px;padding:18px 0;color:var(--ink2)}
 .spin{width:18px;height:18px;border:2.5px solid #DED6F3;border-top-color:#4B3A8F;border-radius:50%;animation:sp 0.9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -503,9 +513,14 @@ table.plt .nm{font-weight:700}
   .rules,.rank3,.outs{grid-template-columns:1fr}
   .wire{grid-template-columns:1fr}
   .doc{padding:20px 16px}
-  .foot{padding:8px 12px}
+  .foot{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
   .foot .msg{display:none}
-  .foot .in{justify-content:space-between}
+  .foot .in{justify-content:space-between;gap:6px}
+  .foot .btn{white-space:nowrap;padding:9px 10px;font-size:13px}
+  .foot .in>.btn:last-child{flex:1;min-width:0;justify-content:center;overflow:hidden;text-overflow:ellipsis}
+  .mh{display:none!important}
+  input,select,textarea{font-size:16px}
+  .bar{padding-left:12px;padding-right:12px}
 }
 @media print{
   body{background:#fff}
@@ -641,9 +656,12 @@ async function fbInit(){
   const app=am.initializeApp(FB_CONFIG);
   const auth=au.getAuth(app);
   FB={app,auth,au,fs,db:fs.getFirestore(app),user:null,ai:{}};
+  try{await au.getRedirectResult(auth)}catch(e){}
   FB.user=await new Promise(r=>{const off=au.onAuthStateChanged(auth,u=>{off();r(u)})});
 }
-async function fbLogin(){const p=new FB.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await FB.au.signInWithPopup(FB.auth,p);location.reload()}
+async function fbLogin(){const p=new FB.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await FB.au.signInWithPopup(FB.auth,p);location.reload()}
+  catch(e){if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code||'')){await FB.au.signInWithRedirect(FB.auth,p);return}throw e}}
 async function fbLogout(){await FB.au.signOut(FB.auth);location.hash='#/';location.reload()}
 function renderLogin(msg){
   document.getElementById('app').innerHTML=`<div class="bar"><a class="brand" href="#/">${markSvg(['done','','','','done','','','','done'],-1)}<span>要件定義スーパーフォーマット</span></a></div>
@@ -818,7 +836,7 @@ window.addEventListener('hashchange',onRoute);
    ================================================================= */
 function bar(){
   const brand=`<a class="brand" href="#/">${markSvg(P?gridState(P):['done','','','','done','','','','done'],-1)}<span>要件定義スーパーフォーマット</span></a>`;
-  const right=`${P?`<span class="savest" id="savest">${RO?'閲覧のみ':'保存しました'}</span>`:''}${IS_MULTI&&ME?`<span class="savest">${esc(ME)}</span>`:''}${IS_FB?'<button class="btn quiet sm" data-act="fb-logout">ログアウト</button>':''}<button class="btn quiet sm" data-act="ai-settings">AI設定</button>`;
+  const right=`${P?`<span class="savest" id="savest">${RO?'閲覧のみ':'保存しました'}</span>`:''}${IS_MULTI&&ME?`<span class="savest mh">${esc(ME)}</span>`:''}${IS_FB?'<button class="btn quiet sm mh" data-act="fb-logout">ログアウト</button>':''}<button class="btn quiet sm" data-act="ai-settings">AI設定</button>`;
   if(!P)return `<header class="bar">${brand}<span class="sp"></span>${right}</header>`;
   return `<header class="bar">${brand}<nav class="crumb"><span class="sep">/</span><a href="#/">一覧</a><span class="sep">/</span><a href="#/p/${P.id}">${esc(P.name)}</a></nav><span class="sp"></span>${right}</header>${RO?'<div class="robanner">ほかの人の要件定義です。閲覧のみできます（出力・複製は可能）。</div>':''}`;
 }
@@ -935,7 +953,7 @@ function renderStep(){
   let nextHref=next?`#/p/${P.id}/${next}`:`#/p/${P.id}`,nextLabel=next?`次へ：${SK[next].nm}`:'概要に戻る',subNext='';
   if(s.tabs){const ti=s.tabs.findIndex(t=>t[0]===tab);if(ti<s.tabs.length-1){subNext=`<a class="btn quiet" href="#/p/${P.id}/${s.k}/${s.tabs[ti+1][0]}">次へ：${s.tabs[ti+1][1]}</a>`}}
   const ok=okOf(P,s.k);
-  const clearBtn=RO?'':state==='clear'?`<button class="btn quiet" data-act="unclear">クリアを取り消す</button><a class="btn" href="${nextHref}">${esc(nextLabel)}</a>`
+  const clearBtn=RO?'':state==='clear'?`<button class="btn quiet" data-act="unclear"><span class="mh">クリアを</span>取り消す</button><a class="btn" href="${nextHref}">${esc(nextLabel)}</a>`
     :ok?`<button class="btn go" data-act="clear">このステップをクリア</button>`
     :`<button class="btn quiet editable-only" data-act="ai-judge">AIに判断を任せる</button><button class="btn" disabled title="${esc(s.hint[0])}">このステップをクリア</button>`;
   h+=`</main><footer class="foot noprint"><div class="in"><a class="btn quiet" href="${prev?`#/p/${P.id}/${prev}`:`#/p/${P.id}`}">戻る</a><span class="msg ${ok?'ok':''}">${state==='clear'?'クリア済み。内容はいつでも直せます':ok?'クリアの条件を満たしています':'目安：'+esc(s.hint[0])}</span>${subNext}${clearBtn}</div></footer>`;
@@ -1616,7 +1634,7 @@ function openAiSettings(){
    ${AICFG.admin?`<label class="f"><span>APIキー<small>${AICFG.hasKey?'設定済み（変更する場合のみ入力）':'未設定'}</small></span><input type="password" id="aikey" autocomplete="off" placeholder="AIza…"></label>
    <label class="f"><span>モデル<small>通常は変更不要</small></span><input type="text" id="aimodel" value="${esc(AICFG.model||AI_DEFAULT_MODEL)}"></label>`:''}
    <p class="muted">AIの提案は、人の入力を上書きしません（BQの磨き込みを除く）。AIにステップのクリアや承認を任せるかは、案件ごとに「概要とステータス」で選べます。</p>`,
-   foot:`<button class="btn quiet" data-act="modal-close">閉じる</button>${AICFG.admin?'<button class="btn" data-act="ai-save">保存する</button>':''}`});
+   foot:`${IS_FB?`<button class="btn quiet" data-act="fb-logout" style="margin-right:auto" title="${esc(ME)}">ログアウト</button>`:''}<button class="btn quiet" data-act="modal-close">閉じる</button>${AICFG.admin?'<button class="btn" data-act="ai-save">保存する</button>':''}`});
 }
 function aiErr(e){const busy=/high demand|overloaded|503|429/i.test(String(e&&e.message||e));if(busy){openModal({title:'AIが混雑しています',html:'<p>Gemini側が一時的に混み合っています。自動で数回やり直しましたが応答がありませんでした。少し時間をおいてもう一度試してください。</p>',foot:'<button class="btn" data-act="modal-close">閉じる</button>'});return}openModal({title:'AIを呼び出せませんでした',html:`<p>${esc(e&&e.message||e)}</p><p class="muted">APIキー・モデル名・ネットワーク（generativelanguage.googleapis.com への接続）を確認してください。</p>`,foot:'<button class="btn quiet" data-act="ai-settings">AI設定を開く</button><button class="btn" data-act="modal-close">閉じる</button>'})}
 
@@ -1816,5 +1834,6 @@ function sample(){
    ================================================================= */
 (async()=>{if(IS_FB){try{await fbInit()}catch(e){renderLogin('Firebaseに接続できませんでした：'+(e.message||e));return}if(!FB.user){renderLogin();return}}try{ME=await Store.me()}catch(e){ME=''}await loadAiCfg();if(IS_GAS){try{APP_URL=await gas('apiUrl')}catch(e){}}onRoute()})();
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
